@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "AutoNode: build Hardware",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/build.ps1", "-Target", "Hardware"],
+      "problemMatcher": "$gcc",
+      "group": "build"
+    },
+    {
+      "label": "AutoNode: build Wokwi",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/build.ps1", "-Target", "Wokwi"],
+      "problemMatcher": "$gcc",
+      "group": "build"
+    }
+  ]
+}

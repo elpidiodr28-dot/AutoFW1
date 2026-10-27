@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "author": "AutoNode FW",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-stm32-bluepill", "id": "bluepill", "top": 0, "left": 0, "attrs": {} }
+  ],
+  "connections": []
+}

@@ -2,6 +2,8 @@
 
 ## Estado real
 Proyecto de pruebas STM32F103C8T6, HSI 8 MHz. NO es la placa final STM32G491.
+FreeRTOS 10.3.1 y el heartbeat PC13 ya están incorporados. Ver [WOKWI.md](WOKWI.md)
+para configuración, resultados de compilación y pasos de simulación.
 El ZIP original solo ejecutaba parpadeo PC13; Proyecto/ contenía código de alarma
 para STM32C0, no incluido en las rutas de compilación. No contenía FreeRTOS.
 
@@ -26,24 +28,30 @@ Se conservó el nombre del IOC y artefactos configurados para no romper CubeMX.
   reservar región en linker y proteger el firmware. No hay persistencia real aún.
 - Motor: consigna 0..1000 por mil; no se conecta directamente al micro.
 - UART: timeout expresado en ms; falta configurar periférico y port.
-- FreeRTOS, colas, sincronización, logging, ISO-TP, OBD-II y DTC pendientes.
+- FreeRTOS integrado con CMSIS v1, port GCC ARM_CM3 y heap_4 de 4096 bytes.
+  TIM2 proporciona el tick HAL; SysTick queda reservado para FreeRTOS.
+  Colas de aplicación, sincronización, logging, ISO-TP, OBD-II y DTC pendientes.
   Los drivers no aportan protección concurrente: definir propietarios en tareas.
-- main inicializa LED y queda a la espera de la integración. No parpadea,
-  no mueve motores ni ejecuta tareas. NO es firmware final operativo.
+- main inicializa LED y crea heartbeat antes de arrancar el scheduler.
+  La tarea alterna PC13 cada 500 ms mediante el driver existente y vTaskDelay.
+  El parpadeo aún requiere verificación en Wokwi y en placa.
 
 ## Próximos pasos en STM32CubeIDE
 1. Import > Existing Projects into Workspace > seleccionar esta carpeta.
-2. Abrir IOC. Habilitar FreeRTOS y generar los archivos del middleware,
-   configurar su base de tiempo HAL y comprobar los handlers de excepciones.
-3. Crear tareas y comenzar por heartbeat y registro UART. Las esperas de
-   aplicación usarán FreeRTOS, no HAL_Delay.
+2. FreeRTOS ya está habilitado en el IOC y sus archivos están incluidos.
+   Al regenerar, conservar USER CODE, CMSIS v1 y TIM2 como base de tiempo HAL.
+3. Compilar y probar el heartbeat siguiendo WOKWI.md. Después incorporar registro
+   UART; las esperas de aplicación usarán FreeRTOS, no HAL_Delay.
 4. Acordar pines/periféricos con HW antes de implementar cada port.
-5. Configurar CAN clásico y su IRQ/colas; probar con otro nodo.
+5. Completar el port CAN y las colas. CAN clásico ya está configurado en loopback
+   a 500 kbit/s, RX0 en prioridad 5/0; probarlo en placa física.
 6. Incorporar temperatura/RPM, potencia de motor, persistencia y watchdog.
 7. Migrar a proyecto G491 generado para la placa final; no cambiar solo headers.
 
 ## Verificación
 Se incluye tests/test_drivers.c y tests/run.sh para comprobaciones de validación,
 estados y rechazo explícito de ports pendientes con GCC de escritorio.
-No sustituyen compilación ARM ni ensayos de placa. No se dispone de CubeIDE
-ni toolchain ARM en el entorno de edición; compilación completa pendiente.
+No sustituyen compilación ARM ni ensayos de placa. Se compilaron las variantes
+Debug Hardware y Wokwi con CubeIDE 1.19.0 y GCC ARM 13.3: 0 errores y 0 advertencias.
+Se verificaron el ELF y sus handlers; no se ejecutó Wokwi ni se probó la placa.
+CAN no tiene soporte confirmado en Wokwi. Consultar WOKWI.md para los límites.

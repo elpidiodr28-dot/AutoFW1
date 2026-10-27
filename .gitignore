@@ -1,0 +1,23 @@
+# CubeIDE outputs and isolated headless workspace
+/Debug/
+/Release/
+/build/
+/tests/build/
+/.cubeide-workspace/
+/.metadata/
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.map
+*.list
+*.bin
+*.hex
+# Local editor/debug state; keep shared tasks and CubeIDE project/settings files
+*.code-workspace
+/.vscode/*.log
+/.vscode/settings.json
+/wokwi.vcd
+.DS_Store
+Thumbs.db

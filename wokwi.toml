@@ -1,0 +1,6 @@
+[wokwi]
+version = 1
+# .project: AutoFW1; .cproject: artifactName=${ProjName}, extension=elf.
+# The VS Code Wokwi build copies the selected build here, separately from hardware.
+firmware = 'build/wokwi/AutoFW1.elf'
+elf = 'build/wokwi/AutoFW1.elf'
