@@ -4,3 +4,4 @@ version = 1
 # The VS Code Wokwi build copies the selected build here, separately from hardware.
 firmware = 'build/wokwi/AutoFW1.elf'
 elf = 'build/wokwi/AutoFW1.elf'
+gdbServerPort = 3334

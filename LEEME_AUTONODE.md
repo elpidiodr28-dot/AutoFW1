@@ -34,7 +34,11 @@ Se conservó el nombre del IOC y artefactos configurados para no romper CubeMX.
   Los drivers no aportan protección concurrente: definir propietarios en tareas.
 - main inicializa LED y crea heartbeat antes de arrancar el scheduler.
   La tarea alterna PC13 cada 500 ms mediante el driver existente y vTaskDelay.
-  El parpadeo aún requiere verificación en Wokwi y en placa.
+  El heartbeat se verificó por GDB en la Blue Pill física el 28/10: PC13 cambió
+  en ticks 0/500/1000. En Wokwi GDB alcanza main, pero el arranque falla y el
+  sondeo CPU no conserva BASEPRI ni la prioridad NVIC escrita; ver [WOKWI.md](WOKWI.md).
+  Ver [DEBUG_BLUEPILL.md](DEBUG_BLUEPILL.md)
+  para los 3 bits NVIC medidos en este clon y la configuración ST-Link de VS Code.
 
 ## Próximos pasos en STM32CubeIDE
 1. Import > Existing Projects into Workspace > seleccionar esta carpeta.

@@ -17,11 +17,12 @@ $projectName = $project.projectDescription.name
 $workspaceKey = $projectRoot -replace '[^a-zA-Z0-9]', '_'
 $workspace = Join-Path ([IO.Path]::GetTempPath()) "AutoNode-CubeIDE-$workspaceKey"
 $simulation = if ($Target -eq 'Wokwi') { '1' } else { '0' }
+$configuration = if ($Target -eq 'Wokwi') { 'Wokwi' } else { 'Debug' }
 Push-Location $projectRoot
 try {
-    & $launcher -data $workspace -import $projectRoot -D "AUTONODE_WOKWI=$simulation" -cleanBuild "$projectName/Debug"
+    & $launcher -data $workspace -import $projectRoot -D "AUTONODE_WOKWI=$simulation" -cleanBuild "$projectName/$configuration"
     if ($LASTEXITCODE -ne 0) { throw "CubeIDE failed: $LASTEXITCODE" }
-    $elf = Join-Path $projectRoot "Debug/$projectName.elf"
+    $elf = Join-Path $projectRoot "$configuration/$projectName.elf"
     if (!(Test-Path -LiteralPath $elf)) { throw "Build produced no ELF: $elf" }
     if ($Target -eq 'Wokwi') {
         New-Item -ItemType Directory -Force 'build/wokwi' | Out-Null

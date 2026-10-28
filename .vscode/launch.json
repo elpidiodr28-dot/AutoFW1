@@ -1,0 +1,70 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "AutoNode: Blue Pill (Wokwi - diagnostico)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/wokwi/AutoFW1.elf",
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "targetArchitecture": "arm",
+      "miDebuggerPath": "${input:armGdbPath}",
+      "miDebuggerServerAddress": "localhost:3334",
+      "customLaunchSetupCommands": [
+        { "text": "-file-exec-and-symbols \"${workspaceFolder}/build/wokwi/AutoFW1.elf\"" },
+        { "text": "-target-select remote localhost:3334" },
+        { "text": "-break-insert -t main" },
+        { "text": "-break-insert Error_Handler" },
+        { "text": "-break-insert HardFault_Handler" }
+      ],
+      "launchCompleteCommand": "exec-continue"
+    },
+    {
+      "name": "AutoNode: Blue Pill (ST-Link)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/Debug/AutoFW1.elf",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "AutoNode: build Hardware",
+      "MIMode": "gdb",
+      "targetArchitecture": "arm",
+      "miDebuggerPath": "${input:armGdbPath}",
+      "debugServerPath": "${input:openocdPath}",
+      "debugServerArgs": "-s \"${input:openocdScripts}\" -f interface/stlink-dap.cfg -c \"transport select dapdirect_swd\" -f target/stm32f1x.cfg -c \"adapter speed 1000\"",
+      "serverStarted": "Listening on port 3333 for gdb connections",
+      "filterStderr": true,
+      "serverLaunchTimeout": 15000,
+      "miDebuggerServerAddress": "localhost:3333",
+      "customLaunchSetupCommands": [
+        { "text": "-file-exec-and-symbols \"${workspaceFolder}/Debug/AutoFW1.elf\"" },
+        { "text": "-target-select extended-remote localhost:3333" },
+        { "text": "-interpreter-exec console \"monitor reset halt\"" },
+        { "text": "-target-download" },
+        { "text": "-interpreter-exec console \"monitor reset halt\"" },
+        { "text": "-break-insert -t main" }
+      ],
+      "launchCompleteCommand": "exec-continue"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "armGdbPath",
+      "type": "promptString",
+      "description": "Ruta de arm-none-eabi-gdb.exe incluido en CubeIDE",
+      "default": "C:/ST/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344/tools/bin/arm-none-eabi-gdb.exe"
+    },
+    {
+      "id": "openocdPath",
+      "type": "promptString",
+      "description": "Ruta de openocd.exe incluido en CubeIDE",
+      "default": "C:/ST/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.openocd.win32_2.4.200.202505051030/tools/bin/openocd.exe"
+    },
+    {
+      "id": "openocdScripts",
+      "type": "promptString",
+      "description": "Carpeta st_scripts de OpenOCD incluida en CubeIDE",
+      "default": "C:/ST/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.debug.openocd_2.3.100.202501240831/resources/openocd/st_scripts"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 # CubeIDE outputs and isolated headless workspace
 /Debug/
+/Wokwi/
 /Release/
 /build/
 /tests/build/

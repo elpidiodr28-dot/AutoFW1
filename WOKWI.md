@@ -1,6 +1,50 @@
 # AutoNode: Blue Pill y heartbeat
 
-## Estado verificado (26/10/2026)
+## Prueba realizada en Wokwi el 28/10/2026
+
+GDB conecta y se detiene en `main`, pero el firmware **no arranca FreeRTOS en
+el simulador**. Primero entra en `Error_Handler` durante `HAL_RCC_ClockConfig`.
+Un sondeo adicional con instrucciones ejecutadas por la CPU simulada dio
+BASEPRI=0 tras escribir 0x60 y prioridad NVIC=0 tras escribir 0xFF. El port
+ARM_CM3 requiere esas operaciones; no se deshabilitaron sus verificaciones.
+Ver [evidencia y limites](docs/evidence/2026-10-28-wokwi.md).
+
+Para repetir el diagnostico:
+
+1. Detener la simulacion anterior.
+2. Ejecutar la tarea **AutoNode: build Wokwi** desde VS Code. Ahora usa un perfil
+   CubeIDE independiente llamado **Wokwi**; genera objetos en `Wokwi/` y copia
+   el ELF a `build/wokwi/AutoFW1.elf`. No reemplaza `Debug/AutoFW1.elf`.
+3. F1 > **Wokwi: Start Simulator and Wait for Debugger**.
+4. En Run and Debug seleccionar **AutoNode: Blue Pill (Wokwi - diagnostico)**
+   y pulsar F5. Se usa GDB ARM en el puerto **3334**, distinto de ST-Link/OpenOCD.
+5. Se detendra en `main`; al continuar se captura el fallo en `Error_Handler`.
+   Un breakpoint en `main` no demuestra que el scheduler funcione.
+
+La compilacion debe preceder al inicio del simulador para que el ELF cargado
+coincida con los simbolos del depurador. Por eso esta sesion no ejecuta una tarea
+de compilacion automaticamente al pulsar F5. Para placa fisica seguir usando el
+perfil **Debug** y sus sesiones ST-Link; sus ajustes no se cambiaron en esta prueba.
+
+## Revision del 28/10/2026
+
+La guia del profesor distingue Wokwi con Nucleo-C031C6 de la depuracion fisica
+de Blue Pill con ST-Link. Describe una limitacion del emulador Cortex-M3 al
+arrancar FreeRTOS; el heartbeat de Blue Pill en Wokwi sigue sin verificarse.
+No se debe interpretar la compilacion exitosa como una prueba del simulador.
+CAN tampoco tiene soporte documentado en Wokwi para esta placa.
+
+Se corrigio `No_Debug`/`SWJ_DISABLE` para conservar JTAG y SWD en la placa
+fisica. Ver [DEBUG_BLUEPILL.md](DEBUG_BLUEPILL.md) para los resultados actuales,
+la recuperacion de acceso y la distincion entre pruebas simuladas y de CAN real.
+Se midio la placa conectada: NVIC `0xFF` se lee `0xE0` (3 bits). Se ajustaron
+CMSIS/FreeRTOS a 3 bits, lowest=7, max syscall=3, tick/PendSV=7 y SVC=0.
+El firmware Hardware se cargo y verifico: scheduler activo, breakpoint en heartbeat
+y cambios de PC13 en ticks 0/500/1000. Se probo tambien el adaptador de depuracion
+de VS Code con la nueva configuracion ST-Link de `.vscode/launch.json`.
+Estos valores corresponden al clon medido; otra placa requiere comprobar su NVIC.
+
+## Registro historico (26/10/2026, anterior al ajuste del clon)
 
 Git estaba limpio antes de editar. Se conservaron drivers, pines, reloj y bloques
 USER CODE. La configuración original omitía
@@ -56,7 +100,7 @@ GCC/ARM_CM3 del mismo paquete, sin modificarlo. El IOC final conserva
 TargetToolchain=STM32CubeIDE y UnderRoot=true. Los registros temporales de
 generación están en build/cubemx-generate.log, excluidos de Git.
 
-Configuración actual:
+Configuración incorporada el 26/10, antes del ajuste del clon:
 
 - CMSIS v1, kernel FreeRTOS 10.3.1, asignación dinámica y heap_4 de 4096 bytes.
 - Tick RTOS de 1000 Hz y planificación preventiva.
@@ -82,7 +126,7 @@ configuraciones. No agregar un segundo arranque del scheduler.
 Pendiente en ejecución: observar PC13 y medir heap libre y marcas de agua de
 stack. La compilación y el examen del ELF no validan el funcionamiento temporal.
 
-## Compilar e iniciar Wokwi
+## Procedimiento inicial de Wokwi (historico; fallo observado arriba)
 
 1. Abrir esta carpeta raíz en VS Code. Instalar Wokwi for VS Code y completar
    su activación si la solicita. Guía: https://docs.wokwi.com/vscode/getting-started

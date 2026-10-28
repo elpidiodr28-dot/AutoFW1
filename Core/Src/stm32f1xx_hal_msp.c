@@ -72,13 +72,14 @@ void HAL_MspInit(void)
 
   /* System interrupt init*/
   /* SVCall_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(SVCall_IRQn, 5, 0);
+  /* SVC starts the first RTOS task while BASEPRI masks priorities >= 3. */
+  HAL_NVIC_SetPriority(SVCall_IRQn, 0, 0);
   /* PendSV_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(PendSV_IRQn, 15, 0);
+  HAL_NVIC_SetPriority(PendSV_IRQn, 7, 0);
 
-  /** DISABLE: JTAG-DP Disabled and SW-DP Disabled
+  /** Keep JTAG-DP and SW-DP enabled for Blue Pill hardware debugging.
   */
-  __HAL_AFIO_REMAP_SWJ_DISABLE();
+  __HAL_AFIO_REMAP_SWJ_ENABLE();
 
   /* USER CODE BEGIN MspInit 1 */
 

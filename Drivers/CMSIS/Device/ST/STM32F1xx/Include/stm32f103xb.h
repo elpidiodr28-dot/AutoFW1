@@ -48,7 +48,9 @@
  */
 #define __CM3_REV                  0x0200U  /*!< Core Revision r2p0                           */
  #define __MPU_PRESENT             0U       /*!< Other STM32 devices does not provide an MPU  */
-#define __NVIC_PRIO_BITS           4U       /*!< STM32 uses 4 Bits for the Priority Levels    */
+/* This Blue Pill clone was measured on 2026-10-28: NVIC IP write FF reads E0.
+ * Recheck after updating/regenerating CMSIS, or when using a different board. */
+#define __NVIC_PRIO_BITS           3U       /*!< Measured clone: 3 priority bits             */
 #define __Vendor_SysTickConfig     0U       /*!< Set to 1 if different SysTick Config is used */
 
 /**
