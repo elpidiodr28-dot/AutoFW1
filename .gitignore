@@ -28,3 +28,6 @@ Thumbs.db
 
 # Local PDF processing tools
 /tmp/pdf-tools/
+
+# Portable OpenOCD for STLink Azul (downloaded locally)
+/tools/.local/
