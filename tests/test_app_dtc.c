@@ -36,7 +36,7 @@ void can_fake_reset(void);
 static bool stop_comms;
 static bool obd_flow;
 static jmp_buf comms_exit;
-static bool in_diagnosis,hold_worker,preserve_storage;
+static bool in_diagnosis,hold_worker,preserve_storage,poll_every_tick;
 static uint32_t notifications,wall_offset,last_cycle=UINT32_MAX;
 
 driver_status_t app_clock_init(void){return DRIVER_OK;}
@@ -75,7 +75,7 @@ void vTaskDelay(TickType_t delay)
 {
     if(in_diagnosis){
         assert(delay==1U);
-        if(test_tick%100U==0U && last_cycle!=test_tick){last_cycle=test_tick;if(cycle_check)cycle_check();}
+        if((poll_every_tick || test_tick%100U==0U) && last_cycle!=test_tick){last_cycle=test_tick;if(cycle_check)cycle_check();}
         if(test_tick>=stop_at_ms)longjmp(task_exit,1);
         flush_logger();
         if(!hold_worker)persistencia_poll(0U);
@@ -191,7 +191,7 @@ static void reset_app(void)
     published = (mediciones_muestra_t){0};
     cycle_check = NULL;
     obd_flow = false;
-    notifications=wall_offset=0U;last_cycle=UINT32_MAX;hold_worker=false;
+    notifications=wall_offset=0U;last_cycle=UINT32_MAX;hold_worker=false;poll_every_tick=false;
     if(!preserve_storage)mem_fake_reset();preserve_storage=false;
     can_fake_reset();
     app_init();
@@ -329,7 +329,9 @@ int main(void)
     late_flow=false;
 
     reset_app();can_fake_init_status=DRIVER_OK;can_fake_loopback=true;comunicaciones_start();
-    publish_temperature(850);stop_at_ms=300U;cycle_check=check_delayed_clear;hold_worker=true;
+    /* Pump communications between ACK wakeups, as its independent task does.
+     * Polling only at 100-ms evaluation boundaries delays TX until the deadline. */
+    publish_temperature(850);stop_at_ms=300U;cycle_check=check_delayed_clear;hold_worker=true;poll_every_tick=true;
     run_diagnosis();flush_logger();assert(g_app_can.metrics.link.tx==1U);
     assert(persist_store_load(&reboot)==DRIVER_OK && !reboot.image.stored);
 
