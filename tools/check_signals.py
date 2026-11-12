@@ -57,7 +57,46 @@ def check(lines, min_samples=500, temperature_dc=850, rpm=1000, require_boot=Fal
             assert int(values["LATE"]) <= 10, "Retraso mayor a 10 ms"
             assert int(values["HEAP"]) > 0, "Heap agotado"
             assert all(int(n) > 0 for n in values["STK"].split(",")), "Pila sin margen"
+            if "DTC_STK" in values:
+                assert int(values["DTC_STK"]) > 0, "Pila de diagnostico sin margen"
             health.append(values)
+        elif line.startswith("PERSIST "):
+            values=fields(line)
+            for name in ("MS","GEN","REQ","SEQ","SAVED","ERR","REJECT","ACK_WAIT","DUR_MS","STK","STATUS","ORIGIN","STORED","READY"):
+                assert 0 <= int(values[name]) <= 0xffffffff, "Campo PERSIST fuera de rango"
+            assert int(values["STATUS"]) == 0 and int(values["READY"]) == 1, "Persistencia no disponible"
+            assert int(values["ORIGIN"]) in (0,1), "Registro persistente invalido"
+            assert int(values["STORED"]) in (0,1), "Estado persistente invalido"
+            assert int(values["ERR"]) == int(values["REJECT"]) == 0, "Error de persistencia"
+            assert int(values["GEN"]) == 0 or int(values["STK"]) > 0, "Pila persistencia sin margen"
+        elif line.startswith("CAN "):
+            values=fields(line)
+            for name in ("MS","RX","TX","DROP","BAD","BUSY","TIMEOUT","TXERR","RXERR","UNSUP","UNAV","LATE","QDROP","STK","STATUS"):
+                assert 0 <= int(values[name]) <= 0xffffffff, "Campo CAN fuera de rango"
+            assert int(values["STATUS"]) == 0, "CAN no disponible"
+            assert int(values["STK"]) > 0, "Pila CAN sin margen"
+            for name in ("DROP","TIMEOUT","TXERR","RXERR","QDROP"):
+                assert int(values[name]) == 0, "Error CAN: " + name
+        elif line.startswith("CAN_REPLY "):
+            values=fields(line)
+            assert 0 <= int(values["MS"]) <= 0xffffffff, "Tiempo CAN fuera de rango"
+            assert int(values["ID"],16) == 0x7e8 and int(values["DLC"]) == 8, "Formato CAN_REPLY invalido"
+            data=bytes.fromhex(values["DATA"])
+            assert len(data) == 8 and 1 <= data[0] <= 7, "Single Frame CAN_REPLY invalido"
+        elif line.startswith("DTC "):
+            values = fields(line)
+            assert values["EVENT"] in ("CONFIRMED", "NORMAL", "CLEARED"), "Evento DTC desconocido"
+            for name in ("MS", "CHG", "REQ"):
+                assert 0 <= int(values[name]) <= 0xffffffff, "Campo DTC fuera de rango"
+            for name in ("ACTIVE", "STORED", "PENDING"):
+                assert int(values[name]) in (0, 1), "Estado DTC invalido"
+            assert int(values["PENDING"]) == 0, "Transicion DTC incoherente"
+            if values["EVENT"] == "CONFIRMED":
+                assert int(values["ACTIVE"]) == int(values["STORED"]) == 1, "Confirmacion DTC incoherente"
+            elif values["EVENT"] == "NORMAL":
+                assert int(values["ACTIVE"]) == 0, "Retorno DTC incoherente"
+            else:
+                assert int(values["STORED"]) == 0, "Borrado DTC incoherente"
         elif line:
             raise AssertionError("Linea no reconocida: " + line)
     assert len(samples) >= min_samples, "Muestras insuficientes: %s" % len(samples)
@@ -109,7 +148,7 @@ def main():
                     raw = uart.readline()
                     if raw:
                         line = raw.decode("ascii", errors="strict")
-                        if first_line and not line.startswith(("BOOT ", "DATA ", "HEALTH ")):
+                        if first_line and not line.startswith(("BOOT ", "DATA ", "HEALTH ", "DTC ", "CAN ", "CAN_REPLY ", "PERSIST ")):
                             first_line = False
                             continue  # Puerto abierto a mitad de una linea.
                         first_line = False

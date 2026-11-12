@@ -4,5 +4,5 @@
 #include <stdbool.h>
 #include <stddef.h>
 typedef enum { DRIVER_OK=0, DRIVER_INVALID_ARG, DRIVER_NOT_CONFIGURED,
- DRIVER_NOT_READY, DRIVER_IO_ERROR, DRIVER_TIMEOUT } driver_status_t;
+ DRIVER_NOT_READY, DRIVER_IO_ERROR, DRIVER_TIMEOUT, DRIVER_BUSY } driver_status_t;
 #endif

@@ -1,6 +1,6 @@
 # Tareas 2 y 3: GPIO/UART y temperatura/RPM simuladas
 
-> Esta guia describe la entrega anterior y se reproduce con AUTONODE_TEMP_SIMULADA=1. Hardware ahora usa el NTC real en PA0: ver [PRUEBAS_TEMPERATURA.md](PRUEBAS_TEMPERATURA.md). La pila de senales ahora es de 256 palabras; las reservas de pila suman 4608 bytes.
+> Esta guia describe la entrega anterior y se reproduce con AUTONODE_TEMP_SIMULADA=1. Hardware ahora usa el NTC real en PA0: ver [PRUEBAS_TEMPERATURA.md](PRUEBAS_TEMPERATURA.md). La pila de senales es de 256 palabras. Los incrementos DTC y CAN/OBD del 12/11/2026 usan siete pilas (6912 bytes), cinco colas y heap de 11264 bytes. Ver [PRUEBAS_DTC.md](PRUEBAS_DTC.md) y [PRUEBAS_CAN_OBD.md](PRUEBAS_CAN_OBD.md); los numeros y pendientes del cuerpo describen la entrega historica.
 
 Implementacion del 29/10/2026 en AutoFW1. Referencia: `Documentos Ale/Anteproyecto.pdf`, secciones 2.3/2.4 y criterios R2, R8 y R9. Se revisaron los drivers LED/UART de la copia del obligatorio incluida en `Documentos Ale/Obligatorio-1-Embebidos.zip`. Se conserva el patron interfaz/port y se desacopla la salida UART mediante una cola.
 

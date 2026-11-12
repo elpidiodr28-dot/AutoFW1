@@ -45,8 +45,12 @@ _Min_Stack_Size = 0x400; /* required amount of stack */
 MEMORY
 {
   RAM    (xrw)    : ORIGIN = 0x20000000,   LENGTH = 20K
-  FLASH    (rx)    : ORIGIN = 0x8000000,   LENGTH = 64K
+  FLASH    (rx)    : ORIGIN = 0x8000000,   LENGTH = 62K
+  PERSIST  (r)     : ORIGIN = 0x800F800,   LENGTH = 2K
 }
+__persist_start__ = ORIGIN(PERSIST);
+__persist_end__ = ORIGIN(PERSIST) + LENGTH(PERSIST);
+ASSERT(__persist_start__ == 0x0800F800 && __persist_end__ == 0x08010000, "Persistence region mismatch")
 
 /* Sections */
 SECTIONS
