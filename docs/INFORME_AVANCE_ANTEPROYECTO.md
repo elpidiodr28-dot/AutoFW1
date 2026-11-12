@@ -1,5 +1,7 @@
 # AutoNode FW: informe de avance respecto del anteproyecto
 
+> **Revisión posterior del mismo día:** este informe describe la etapa DTC/CAN anterior al código de persistencia presente en el repositorio actual. Para el inventario actualizado, las diferencias documentales y las tareas por módulo, consultar [Estado y plan modular](PLAN_MODULAR_ANTEPROYECTO.md). Las afirmaciones siguientes sobre memoria sin implementar, DTC solo en RAM y presupuesto de tareas/heap son históricas; no describen el código actual. Sus resultados de pruebas tampoco validan automáticamente ese incremento.
+
 Fecha de revisión: **12 de noviembre de 2026**.  
 Documento base: [Anteproyecto AutoNode FW: ECU de diagnóstico OBD-II](../Documentos%20Ale/Anteproyecto.pdf), entregado con fecha 10 de septiembre de 2026.  
 El archivo entregado por el usuario como `E-275258-0.pdf` es idéntico a esta copia del repositorio, comprobado mediante SHA-256 el 12/11/2026: `bdcbbe1d244e78f06351cb0d835b68623a2818fef3f36bc404c61371638fa65e`.  

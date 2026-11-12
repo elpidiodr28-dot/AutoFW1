@@ -25,3 +25,6 @@ Thumbs.db
 
 # Local reference archive; exceeds GitHub's file size limit.
 /Documentos Ale/Obligatorio-1-Embebidos.zip
+
+# Local PDF processing tools
+/tmp/pdf-tools/
