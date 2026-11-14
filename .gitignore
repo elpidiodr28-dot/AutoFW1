@@ -25,3 +25,9 @@ Thumbs.db
 
 # Local reference archive; exceeds GitHub's file size limit.
 /Documentos Ale/Obligatorio-1-Embebidos.zip
+
+# Local PDF processing tools
+/tmp/pdf-tools/
+
+# Portable OpenOCD for STLink Azul (downloaded locally)
+/tools/.local/

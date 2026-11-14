@@ -9,7 +9,7 @@ $openocd = @(Get-ChildItem "$CubeIDE/plugins/*/tools/bin/openocd.exe" -ErrorActi
 $scripts = @(Get-Item "$CubeIDE/plugins/com.st.stm32cube.ide.mcu.debug.openocd_*/resources/openocd/st_scripts" -ErrorAction SilentlyContinue)
 if (!$openocd.Count -or !$scripts.Count) { throw "OpenOCD or st_scripts not found in $CubeIDE" }
 $config = Join-Path $PSScriptRoot 'openocd-bluepill.cfg'
-Write-Output 'Starting Blue Pill OpenOCD on localhost:3333. Stop this console to close the server.'
+Write-Output 'Starting Blue Pill OpenOCD (STLink Negro) on localhost:3333. Stop this console to close the server.'
 # OpenOCD writes its normal status messages to stderr, including on success.
 $ErrorActionPreference = 'Continue'
 & $openocd[-1].FullName -s $scripts[-1].FullName -f $config

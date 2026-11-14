@@ -1,5 +1,7 @@
 # AutoNode FW - base de drivers
 
+Estado revisado y próximo trabajo: [plan modular respecto del anteproyecto](docs/PLAN_MODULAR_ANTEPROYECTO.md). Incluye un módulo por charla, pruebas, diagramas y evidencia de cierre. El código actual ya incluye persistencia en Flash; las notas históricas siguientes sobre DTC solo en RAM, memoria pendiente y tamaños de heap/tareas corresponden a la etapa anterior. El nuevo incremento requiere completar su validación.
+
 Informe de avance al 12/11/2026: [implementacion actual y trazabilidad con el anteproyecto](docs/INFORME_AVANCE_ANTEPROYECTO.md). Incluye arquitectura, funciones incorporadas, evidencia disponible y pendientes para R1-R10.
 
 Proyecto de pruebas para Blue Pill STM32F103C8T6, HSI 8 MHz, FreeRTOS 10.3.1. No es la placa final STM32G491.
