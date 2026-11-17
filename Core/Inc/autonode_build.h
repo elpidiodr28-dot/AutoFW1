@@ -10,14 +10,14 @@
 #endif
 /* Hardware: NTC real en PA0. Wokwi: conservar fuente simulada. */
 #ifndef AUTONODE_TEMP_SIMULADA
-#define AUTONODE_TEMP_SIMULADA AUTONODE_WOKWI
+#define AUTONODE_TEMP_SIMULADA 1 /* AUTONODE_WOKWI*/
 #endif
 /* Hardware: potenciometro PA1 y salida PWM PA10, inicialmente deshabilitada. */
 #ifndef AUTONODE_MOTOR_POT
-#define AUTONODE_MOTOR_POT (!AUTONODE_WOKWI)
+#define AUTONODE_MOTOR_POT 0 /*(!AUTONODE_WOKWI)*/
 #endif
 #ifndef AUTONODE_CAN_LOOPBACK
-#define AUTONODE_CAN_LOOPBACK 1
+#define AUTONODE_CAN_LOOPBACK 0
 #endif
 #if (AUTONODE_WOKWI != 0 && AUTONODE_WOKWI != 1) || \
     (AUTONODE_FREERTOS != 0 && AUTONODE_FREERTOS != 1) || \
