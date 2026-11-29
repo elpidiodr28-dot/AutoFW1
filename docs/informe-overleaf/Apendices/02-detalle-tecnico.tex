@@ -1,0 +1,56 @@
+\chapter{Detalle técnico de las pruebas}
+\label{anexo:detalle}
+
+\section{Valores del potenciómetro}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Posición & ADC & PWM pedido y aplicado & Ciclo útil \\
+\midrule
+Mínimo & 2 & 0 & 0\,\% \\
+Intermedia & 1481 & 359 & 35,9\,\% \\
+Máximo & 4091 & 1000 & 100\,\% \\
+\bottomrule
+\end{tabular}
+\caption{Valores observados por UART con PA10 habilitado.}
+\end{table}
+
+\section{Subconjunto OBD-II}
+
+\begin{table}[H]
+\centering\small\linespread{1.12}\selectfont
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+Consulta & Datos o acción & Evidencia disponible \\
+\midrule
+\codigo{01 00} & Mapa de PIDs de temperatura y RPM. & Vectores en escritorio. \\
+\codigo{01 05} & Temperatura en grados enteros según $A-40$. & Escáner físico con 85~$^\circ$C simulados y con el NTC entre 27 y 32~$^\circ$C. \\
+\codigo{01 0C} & Velocidad codificada como $(256A+B)/4$. & 1000 RPM en la imagen independiente y vectores en escritorio en AutoFW1. \\
+\codigo{03} & Lectura del código de falla almacenado. & En la Mac se comprobó la respuesta con y sin P0217. En placa se observó persistencia por UART. \\
+\codigo{04} & Borrado del código y respuesta \codigo{44} tras confirmar la escritura. & En la Mac se probó con CAN y Flash simulados. El borrado físico se verificó desde el depurador. \\
+\bottomrule
+\end{tabularx}
+\caption{Servicios del perfil de banco.}
+\end{table}
+
+El 20 de noviembre, \codigo{test\_obd} pasó 100 repeticiones de cuatro vectores (\codigo{01 00}, \codigo{01 05}, \codigo{01 0C} y \codigo{03} sin DTC), con 400 comparaciones de respuestas en software. También se ensayaron P0217 guardado, longitudes inválidas y PIDs sin soporte. Para \codigo{04}, se reprodujo un vencimiento del plazo interno de 200 ms y se corrigió el ritmo del programa de prueba. Al repetir \codigo{test\_app\_dtc} se reportó \codigo{PASS}, con confirmación de escritura en Flash simulada, respuesta \codigo{44} y consulta sin DTC después del reinicio simulado~\cite{registro-obd}.
+
+El registro del compañero distingue estos ensayos de la evidencia histórica del 12 de noviembre. También documenta una carga de firmware en Blue Pill y un parpadeo reportado. Las capturas CAN físicas que figuran en este informe corresponden a los ensayos posteriores del banco~\cite{registro-obd}.
+
+\section{Mediciones del watchdog}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Ciclo & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+Tiempo (ms) & 1423 & 1421 & 1420 & 1408 & 1420 \\
+\bottomrule
+\end{tabular}
+\caption{Tiempo desde la inyección hasta la respuesta CAN con señales simuladas.}
+\end{table}
+
+En todos los ciclos medidos se registró \codigo{RESET=IWDG}. El log también muestra un arranque IWDG entre los ciclos 2 y 3 sin una inyección registrada con la cual asociarlo. La prueba adicional con NTC dio 1414 ms. Los tiempos corresponden a la recepción de UART y CAN con el mismo reloj de la PC.

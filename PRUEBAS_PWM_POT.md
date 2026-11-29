@@ -1,5 +1,16 @@
 # Potenciometro en PA1 y PWM en PA10
 
+## Ensayo con NTC, CAN y watchdog
+
+Usar **AutoFW1 BluePill GDB CAN Sensores**, que carga `build/watchdog-can-sensores/AutoFW1.elf`. Este perfil se regenera con `tools/build.ps1 -Target Mcp2515 -PhysicalInputs`. Conserva el bus de 125 kbit/s y el puente UART del ensayo integrado.
+
+1. Con el banco apagado, montar el divisor `3,3 V → 10 kΩ → PA0 → NTC 10 kΩ → GND`. Conectar los extremos del potenciómetro a 3,3 V y GND y su cursor a PA1. Dejar PA10 como salida para medición de señal.
+2. Cargar el ELF. Verificar `BOOT … TEMP=NTC_PA0 MOTOR=PA1_PA10`, `TS=REAL`, `TV=1` y un `POT` que varía al girar el potenciómetro. `RS=SIM` identifica las RPM simuladas.
+3. Con el NTC a temperatura ambiente, guardar un `DATA` y enviar `TEMP` desde el escáner. Calentar suavemente el NTC con los dedos, esperar el cambio, repetir `TEMP` y guardar ambas lecturas. CAN redondea la temperatura a grados enteros. Girar el potenciómetro de forma independiente y guardar `POT` y `PWM_REQ` en dos posiciones.
+4. Para habilitar PA10, en la pausa inicial de la sesión GDB, en `main` antes de arrancar las tareas, ejecutar `set variable g_app_motor_enabled = 1` y continuar. Buscar `MEN=1` y comprobar que el campo `PWM` sigue al potenciómetro. Medir PA10 con el osciloscopio o analizador cuando esté disponible para verificar la señal física.
+
+El ensayo verifica el NTC hasta la respuesta CAN y la orden de PWM en la misma imagen. Usar el perfil simulado y la evidencia anterior para el DTC de sobretemperatura y la persistencia.
+
 Esta etapa permite probar la senal PWM sin motor ni puente H. El usuario confirmo
 que todavia no dispone de esos componentes. El NTC de PA0 sigue funcionando.
 
@@ -138,6 +149,8 @@ Los campos `RPM` y `RS=SIM` siguen representando la fuente simulada anterior
 (1000 RPM inicialmente); **no representan las RPM del motor**.
 
 ## Motor y puente H: siguiente etapa
+
+Como extensión del proyecto, montar un motor DC de 9 V y usar el potenciómetro como acelerador. El PWM de PA10 sería la señal de mando de un driver de potencia con entrada compatible con 3,3 V. El driver alimentaría el motor desde una fuente de 9 V adecuada a su corriente de arranque. Para medir el giro, se podría usar un sensor Hall con un imán en el eje o un sensor óptico. Si el sensor entrega una cantidad conocida de pulsos por vuelta, un temporizador puede medir la frecuencia y calcular `RPM = 60 × pulsos por segundo / pulsos por vuelta`. Ese valor se podría publicar en UART y en el PID OBD de RPM. [Hoja de datos del STM32F103, §5.3.13](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf).
 
 La frecuencia inicial de 20 kHz queda pendiente de confirmar con el controlador
 y motor elegidos. PA10 ira a una entrada PWM/enable de la etapa de potencia,

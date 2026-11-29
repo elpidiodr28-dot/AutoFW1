@@ -1,0 +1,117 @@
+AUTONODE FW — REGISTRO DE PRUEBAS OBD-II (M05)
+Consolidación al 28/11/2026 | Texto UTF-8 | Proyecto Integrador 3
+
+ALCANCE Y FUENTES
+Se revisaron los mensajes accesibles de la conversación, sus capturas y los archivos originales adjuntos, incluido AutoFW1.zip. Algunos mensajes iniciales no están disponibles íntegramente; no fue posible recuperar su texto original. «No consta» significa que no se encontró evidencia suficiente en el material accesible, no que el ensayo necesariamente nunca ocurrió. No se ejecutaron pruebas nuevas para elaborar este registro.
+Fuentes complementarias dentro del ZIP: docs/evidence/2026-11-12-can-obd.md, docs/evidence/2026-11-12-dtc.md, PRUEBAS_CAN_OBD.md y tests/test_obd.c. También PLAN_MODULAR_ANTEPROYECTO.md (revisión 12/11, base e3bd00b), Anteproyecto.pdf y los mensajes posteriores de Codex. El ZIP original no debe confundirse con la copia local modificada posteriormente.
+
+1. CONFIGURACIÓN Y CARGA DEL FIRMWARE EN PLACA (14–20/11)
+Objetivo: compilar y cargar AutoFW1 y comprobar arranque, como preparación para diagnóstico.
+Montaje: Blue Pill identificada en el proyecto como STM32F103C8T6; ST-LINK V2 no original, SWDIO PA13, SWCLK PA14, GND y 3,3 V; Mac M3 con hub USB-C, STM32CubeIDE 2.1.0. ECU prevista: Blue Pill. Escáner externo conectado: no consta. Se mencionaron dos módulos CAN-TTL TJA1050 y una STM32G491VCT6 en el contexto del proyecto; su utilización en este ensayo no consta. UART USART2 PA2/PA3, 115200 8N1; no había adaptador USB-UART disponible para capturar el monitor. CAN nominal del perfil Blue Pill: 500 kbit/s, HSI 8 MHz, PB8 RX/PB9 TX; velocidad medida: no consta. Modo efectivamente cargado: no consta. No se acredita tráfico CAN.
+Captura image(20261114-195714).png: compilación AutoFW1.elf, «Build Finished. 0 errors, 0 warnings.» Se intentó depurar con ST-LINK GDB server y OpenOCD. Capturas 20261114-202639 y 203413: «ST-Link Server is required to launch the debug session.»; 210137: «Failed to start GDB server»; 214924: «Could not verify ST device!»; 221304: «ST-Link is not in the DFU mode. Please restart it.» Se recurrió a STM32_Programmer_CLI incluido en CubeIDE.
+Captura image(20261114-222526).png, transcripción de líneas relevantes:
+ST-LINK FW : V2J37S7
+Voltage : 3.27V
+SWD freq : 100 KHz
+Connect mode : Normal
+Reset mode : Software reset
+Device ID : 0x414
+Revision ID : Rev Z
+Device name : STM32F101/F103 High-density
+NVM size : 256 KBytes
+Device CPU : Cortex-M3
+Opening and parsing file: AutoFW1.elf
+Memory Programming ...
+File : AutoFW1.elf
+Size : 54.93 KB
+Address : 0x08000000
+Erasing internal memory sectors [0 27]
+File download complete
+Time elapsed during download operation: 00:00:11.226
+Verifying...
+Time elapsed during verifying operation: 00:00:07.156
+Download verified successfully
+MCU Reset
+Software reset is performed
+El identificador leído por el programador no coincide exactamente con la denominación C8 del proyecto; no se verificó la variante física. Hash/commit del ELF cargado y comando completo: no consta. No confundir SWD 100 kHz con velocidad CAN.
+Se reportó LED rojo fijo y verde intermitente aproximadamente cada 500 ms, compatible con heartbeat. Fotografías image(20261120-105142).png y 105152 muestran montaje/programador. Arranque reportado; descarga y reset registrados. No hay lectura OBD asociada al reset, ni prueba de persistencia por este hecho.
+
+2. EVIDENCIA HISTÓRICA DEL 12/11 (ARCHIVOS DEL ZIP)
+Objetivo: verificar DTC, CAN clásico, ISO-TP y OBD mediante dobles de software y compilación ARM. Plataforma objetivo Blue Pill STM32F103C8T6, HSI 8 MHz, CAN clásico nominal 500 kbit/s; dos Blue Pill sin transceptores según el documento histórico. ECU y solicitante representados por software; no se programó ni ensayó placa durante esos incrementos. Base 3d7decdfe84e255f3bf55f22782388292e02cdfc más cambios locales.
+DTC: tests/run.ps1, nueve ejecutables aprobados, salida 0; python -B tests/test_capture.py, seis pruebas aprobadas con registros sintéticos. Modelo: umbral, 1999/2000 ms, histéresis, invalidez, vencimiento, borrado normal/alto y wrap. Fallos previos reportados: API/cabecera DTC inexistente y rechazo de formato DTC por comprobador Python; corregidos. ELF build/dtc-validation/arm/AutoFW1.elf, 61 fuentes, enlace aprobado; SHA-256 f725380558057713ae8c5691bebf0be00cf32121c01a890132f14b81a30febf3.
+CAN/OBD: powershell -NoProfile -ExecutionPolicy Bypass -File tests/run.ps1: 12 ejecutables C aprobados, salida 0, MSVC /W4 /WX /std:c11. python -B tests/test_capture.py: siete pruebas aprobadas. 67 fuentes ARM compiladas/enlazadas. ELF build/can-obd-validation/arm/AutoFW1.elf, text=47624 data=132 bss=14684 total=62440; SHA-256 9407789aeb2a9db13d61cb029f86df190a741051ce2e50aa6395525114b28df2. No se sobrescribió ELF Debug.
+Se reportan cien secuencias de vectores host, cien intercambios del enlace con dobles, siete respuestas TX y cero timeouts en recorrido cooperativo (mapa, temperatura, RPM, DTC, borrado, DTC confirmado y nuevo borrado). Casos RED/GREEN: lectura inconsistente de finalización TX, preempción entre comprobación del plazo y borrado, correlación del token de borrado; corregidos según documento. También rechazo de tramas inválidas, colas llenas, TX sin TXOK y aborto atascado. No hay scheduler real ni tiempos de bus medidos. El borrado de esta etapa era RAM; no acredita persistencia.
+Los documentos citan logs locales build/can-obd-validation/host-tests.log, arm-build.log y review-*-red.log, no localizados dentro del ZIP. Líneas originales de monitor físico: no consta. Evidencia: resultados históricos documentados, no capturas de tráfico físico.
+
+3. VECTORES DE CONSULTAS OBD-II Y PRUEBA HOST EN MAC (20/11)
+Objetivo: verificar codec ISO-TP Single Frame y respuestas exactas del subconjunto M05. Montaje: Mac, GCC/clang, sin placas, escáner ni transceptor. El test llama directamente al despachador y codifica la respuesta; velocidad CAN no aplicable. Perfil de referencia clásico 500 kbit/s, no medido. Ejecutable /tmp/autonode_test_obd; versión Git exacta de la copia local: no consta.
+Primer comando (falló por falta de include):
+cd ~/Desktop/AutoFW1 && gcc -std=c11 -Wall -Wextra -Werror -pedantic -IApp/Inc -IDrivers/common/Inc tests/test_obd.c App/Src/isotp_sf.c App/Src/obd.c App/Src/diagnostico.c App/Src/dtc.c -o /tmp/autonode_test_obd && /tmp/autonode_test_obd
+Error original repetido al compilar test_obd.c, isotp_sf.c, obd.c y diagnostico.c:
+App/Inc/isotp_sf.h:3:10: fatal error: 'can_driver.h' file not found
+1 error generated.
+Reintento correcto (se agregó -IDrivers/can/Inc):
+cd ~/Desktop/AutoFW1 && gcc -std=c11 -Wall -Wextra -Werror -pedantic -IApp/Inc -IDrivers/common/Inc -IDrivers/can/Inc tests/test_obd.c App/Src/isotp_sf.c App/Src/obd.c App/Src/diagnostico.c App/Src/dtc.c -o /tmp/autonode_test_obd && /tmp/autonode_test_obd
+Salida original:
+PASS: ISO-TP SF, independent OBD vectors, 100 sequences and expiring clear
+Se inspeccionó el test con grep -n -E '100U|100;|100 sequences|for *\(' tests/test_obd.c y sed -n '35,90p' tests/test_obd.c. Línea 54:
+for (unsigned i = 0U; i < 100U; ++i) {
+    vector(caps,2,&context,cap_bytes); vector(temp,2,&context,temp85);
+    vector(rpm,2,&context,rpm1000); vector(dtc,1,&context,empty);
+}
+La función vector del ZIP verifica OBD_REPLY, ID 0x7E8, DLC 8, CAN no FD/no extendido y memcmp de los ocho bytes. El PASS acredita 400 comparaciones del bucle y casos adicionales, no 400 transmisiones físicas. La solicitud se pasa como PDU, no como trama enviada por bus.
+
+Tabla de vectores (PRUEBAS_CAN_OBD.md y test_obd.c). Solicitud ID 7E0, respuesta ID 7E8, DLC 8 en ambos casos según guía. Son bytes esperados/comprobados por assertions host, NO líneas de monitor real. También se admite ID de solicitud 7DF según guía.
+Servicio | Solicitud hexadecimal         | Respuesta hexadecimal       | Resultado
+01 00    | 02 01 00 00 00 00 00 00       | 06 41 00 08 10 00 00 00     | 100/100 host
+01 05    | 02 01 05 00 00 00 00 00       | 03 41 05 7D 00 00 00 00     | 100/100 host (85 °C)
+01 0C    | 02 01 0C 00 00 00 00 00       | 04 41 0C 0F A0 00 00 00     | 100/100 host (1000 RPM)
+03       | 01 03 00 00 00 00 00 00       | 02 43 00 00 00 00 00 00     | 100/100 host (sin DTC)
+03       | 01 03 00 00 00 00 00 00       | 04 43 01 02 17 00 00 00     | host adicional, P0217
+04       | 01 04 00 00 00 00 00 00       | 01 44 00 00 00 00 00 00     | guía; integración posterior reportada PASS
+Mapa 08 10 00 00 anuncia PID 05 y 0C. Temperatura A−40; RPM (256*A+B)/4. El primer byte indica longitud SF, padding cero. P0217 se comprobó en test aislado estableciendo context.dtc.stored=true; no es generación física de falla.
+Casos adicionales aprobados: 105 °C -> 03 41 05 91 00 00 00 00; 3000 RPM -> 04 41 0C 2E E0 00 00 00; 0 RPM -> 04 41 0C 00 00 00 00 00. Temperaturas −40,1 y 215,1 °C rechazadas; −39,5 y 215 °C producen 00 y FF. Temperatura inválida/vencida, 16384 RPM, PID FF y longitud incorrecta rechazados. SF inválido, truncado, FD y extendido rechazados. Borrado aislado: token 42, admisión 100 ms, a 300 ms vence y conserva DTC; a 299 ms devuelve OBD_CLEAR y limpia almacenado, conserva activo. También wrap temporal. No incluye servicio 04 en las 100 iteraciones ni demuestra respuesta 44 durable por sí solo.
+Monitor CAN físico original para todos estos vectores: no consta. La guía contiene esta línea ILUSTRATIVA, no una captura:
+CAN_REPLY MS=1200 ID=7E8 DLC=8 DATA=0341059100000000
+
+4. INTEGRACIÓN SERVICIO 04, FALLO Y CORRECCIÓN (20/11)
+Objetivo: verificar borrado con confirmación de persistencia antes de responder 44, plazo 200 ms y reinicio. Montaje: host Mac, dobles CAN y Flash, tareas cooperativas; ECU y escáner simulados; no placas ni velocidad física. Archivo tests/test_app_dtc.c.
+Se intentó sh tests/run.sh; error «set: invalid option» por finales CRLF. Reintento:
+sed $'s/\r$//' tests/run.sh > tests/run_mac.sh && sh tests/run_mac.sh
+Primeros ocho tests aprobados; fallo en delayed clear:
+assert(g_app_can.metrics.link.tx==1U)
+Se añadió instrumentación temporal. Resultado original:
+DEBUG CAN TX = 0
+Se observaron sondeos de persistencia en ticks 100, 101, 102 y 200, TX=0; otros escenarios llegaban a TX=6. No se conservan aquí todas las líneas originales. Capturas image(20261120-112231).png a 115430 muestran terminal, código y depuración; 114940 muestra DIAG_BUDGET_MS=200U. No son capturas de bus.
+Codex reprodujo el fallo en el test aislado (captura image(20261120-121110).png). Diagnóstico reportado: el harness llamaba comunicaciones_poll() cada 100 ms; liberaba persistencia en t=100, diagnóstico encolaba respuesta tras ACK, comunicaciones la procesaba recién en t=200, cuando can_link.c la descarta por edad >= DIAG_BUDGET_MS. En firmware la tarea de comunicaciones sondea cada 1 ms. No se demostró un fallo de firmware.
+Se autorizó cambiar solo tests/test_app_dtc.c. Codex reportó +141/-12 líneas, sondeo cada 1 ms, interrupción de espera de diagnóstico por notificación, comprobación de ACK exitoso/durable antes de 44 y transmisión dentro del plazo. Agregó DTC almacenado -> 03 lo informa -> 04 -> ACK durable -> 44 -> reinicio conservando Flash simulada -> 03 sin DTC. Reporte original del usuario:
+«Resultado: pasaron los 2 ejecutables ejecutados: test_app_dtc y test_obd. Ambos terminaron con su mensaje PASS. No ejecuté la suite completa.»
+Texto exacto de PASS de test_app_dtc, timestamps de ACK/TX, trama capturada con ID/DLC y código final modificado: no consta en el chat accesible. La respuesta 44 se reporta verificada por el test, no recibida en escáner físico. No consta una consulta 03 después de reiniciar ANTES del borrado en ese mismo recorrido; sí consta la consulta previa al borrado y la ausencia después del reinicio posterior, en simulación. Las pruebas de almacenamiento por separado cubren reinicios según Codex, sin captura original aquí. No consta borrado o guardado mediante depurador realizado en placa.
+Después Codex creó README.md dentro de docs/modulos/M05-OBD-II/ según reporte, +109/-1, volvió a ejecutar test_obd y test_app_dtc con PASS. No modificó firmware según su reporte. No se ejecutó suite completa. El README actualizado no está disponible como archivo inspeccionable en esta revisión.
+
+5. LOOPBACK EN PLACA Y BUS FÍSICO (PROPUESTAS, NO ACREDITADOS)
+Guía PRUEBAS_CAN_OBD.md: AUTONODE_CAN_LOOPBACK=1, AUTONODE_TEMP_SIMULADA=1, opcional AUTONODE_MOTOR_POT=0. Una Blue Pill actúa como ECU y solicitante interno, sin transceptor; 500 kbit/s nominal. Recompilar y cargar AutoFW1.elf. En Expressions observar g_app_can.ready, loopback, metrics, last_response, bench_pending, bench_status, bench_completed, bench_timeouts, g_app_can_bench_command, g_app_dtc.status y g_app_simulated. Comandos 1=01/00, 2=01/05, 3=01/0C, 4=03, 5=04. Esperar bench_pending=0 antes de siguiente solicitud; bench_status=0 esperado. No consta ejecución registrada de estos comandos en placa. El uso del depurador para modificar temperatura o disparar comandos es procedimiento propuesto, no evidencia de guardado/borrado.
+DTC P0217: 85 °C nominal; elevar temperatura_dc=1050 (105 °C), superar 100 °C durante 2 s, consultar 03, normalizar a 850 y comprobar que DTC permanece almacenado; retorno <=95 °C. Borrar mediante 04 y consultar 03; si sigue alta, puede volver a confirmarse. La guía antigua dice que el DTC se pierde al reiniciar por estar en RAM: corresponde al incremento anterior, no al firmware con persistencia. Ensayo actual requerido: guardar, reiniciar sin reprogramar, leer P0217, borrar con ACK durable y 44, reiniciar nuevamente, leer 03 sin DTC. No consta ejecución física de ese recorrido.
+Bus entre nodos: dos placas con transceptores compatibles, modo normal, terminaciones, 500 kbit/s nominal clásico; roles concretos de un escáner externo, sketch, pines del transceptor, tramas reales y velocidad medida: no consta. CAN FD requiere plataforma compatible, no se acredita con bxCAN. R3 propone 1000 tramas a 10/s por sentido; R4 100 secuencias físicas con una solicitud pendiente, comparación y tiempos. R6 diez ciclos de persistencia. No constan resultados físicos de estos criterios.
+
+6. FOTO DEL OSCILOSCOPIO (20/11, INCORPORADA A PRESENTACIÓN)
+Archivo WhatsApp Image 2026-11-22 at 10.48.12.jpeg, compartido al pedir incluir imagen en diapositiva CAN. Tektronix TBS 1042, 40 MHz, 500 MS/s. Pantalla: «Acq Complete», «M Pos: 296.0µs», CH1 2.00V, CH2 2.00V, M 50.0µs, CH1 2.08V, <10Hz, fecha 20-Nov-26 14:09; acoplamiento DC, BW Limit Off 40MHz, Probe 10X, Invert Off. Se ven dos señales (amarilla y cian). No consta qué punto mide cada canal, montaje, velocidad, identificadores, DLC ni bytes. No es posible certificar que sean CAN_H/CAN_L ni decodificar consultas OBD con esta foto. Evidencia visual de una adquisición eléctrica, no prueba de R3/R4 ni de persistencia. Presentación AutoNode_FW_presentacion_20_min_con_CAN.pptx, diapositiva 8.
+
+7. TABLA FINAL DE ESTADO
+Prueba                         | Resultado                 | Evidencia                         | Pendiente
+Carga/arranque Blue Pill       | Descarga verificada       | Captura CLI; heartbeat reportado  | Versión exacta y ensayos OBD
+01 00 mapa PIDs                | PASS host 100 veces       | Test + salida original            | 100 secuencias físicas
+01 05 temperatura              | PASS host 100 + límites   | Test + salida original            | Señal física y tráfico
+01 0C RPM                      | PASS host 100 + límites   | Test + salida original            | Entrada física y tráfico
+03 sin DTC                     | PASS host 100 veces       | Test + salida original            | Lectura física
+03 P0217                       | PASS host adicional       | Vector y reporte integrado        | Falla física y lectura tras reset
+04 vencimiento                 | PASS host                 | Assertions y salida original      | Temporización en placa
+04 delayed clear               | FAIL inicial, luego PASS  | TX=0 y reporte Codex              | Medición ACK/44 real
+04 + 44 + reinicio + 03 vacío   | PASS host reportado       | Flash simulada, reporte Codex      | Flash real y captura CAN
+03 tras reset antes de 04      | No consta recorrido único | Almacenamiento separado reportado | Secuencia completa en placa
+Guardado/borrado depurador     | No consta ejecución       | Guía de banco                     | Evidencia si se realiza
+Loopback bxCAN real            | No consta resultado       | Procedimiento propuesto           | Ejecutar y registrar
+CAN entre nodos / CAN FD       | No consta resultado       | Foto sin decodificación           | R3 y R4 físicos
+
+CONCLUSIÓN PARA EL INFORME
+M05 cuenta con validación funcional host de ISO-TP SF, servicios 01/00, 01/05, 01/0C y 03 (400 comprobaciones repetidas), casos adicionales y servicio 04 integrado con persistencia simulada según reporte. La prueba de integración falló inicialmente por un problema de temporización del harness y se reportó aprobada tras corregirlo. Se cargó y verificó firmware en placa, pero no hay registros originales de monitor CAN físico con IDs/DLC/bytes en el material accesible. No declarar R4 ni R6 cerrados, ni afirmar que se recibió 44 en hardware o que se comprobó P0217 tras reinicios físicos. Los resultados históricos y actuales son de versiones distintas; no sumar sus pruebas como si fueran una única regresión de la versión final.

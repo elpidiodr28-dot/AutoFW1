@@ -1,5 +1,6 @@
 #include "app.h"
 #include "app_clock.h"
+#include "app_watchdog.h"
 #include "mediciones_simuladas.h"
 #include "autonode_build.h"
 #include "temperatura.h"
@@ -17,7 +18,7 @@
 #define LOG_QUEUE_LENGTH 4U
 #define DTC_CLEAR_QUEUE_LENGTH 4U
 #define DTC_PERIOD_MS 100U
-typedef enum { LOG_BOOT, LOG_SAMPLE, LOG_DTC, LOG_CAN, LOG_CAN_REPLY, LOG_PERSIST } log_kind_t;
+typedef enum { LOG_BOOT, LOG_SAMPLE, LOG_DTC, LOG_CAN, LOG_CAN_REPLY, LOG_PERSIST, LOG_WATCHDOG } log_kind_t;
 typedef struct {
     log_kind_t kind;
     mediciones_muestra_t sample;
@@ -27,7 +28,16 @@ typedef struct {
     driver_status_t motor_status;
     app_dtc_snapshot_t dtc;
     uint32_t dtc_event;
-    union { app_can_metrics_t metrics; can_frame_t frame; persist_metrics_t persist; } can;
+    union {
+        app_can_metrics_t metrics;
+        can_frame_t frame;
+        persist_metrics_t persist;
+        struct {
+            app_watchdog_event_t event;
+            uint32_t now_ms, missing_mask;
+            driver_status_t status;
+        } watchdog;
+    } can;
     uint32_t can_ms;
 } log_event_t;
 static QueueHandle_t log_queue;
@@ -209,6 +219,18 @@ void app_log_persist(const persist_metrics_t *metrics)
     log_event_t event={0};event.kind=LOG_PERSIST;event.can.persist=*metrics;enqueue_log(&event);
 }
 
+void app_log_watchdog(app_watchdog_event_t kind, uint32_t now_ms,
+                      uint32_t missing_mask, driver_status_t status)
+{
+    log_event_t event = {0};
+    event.kind = LOG_WATCHDOG;
+    event.can.watchdog.event = kind;
+    event.can.watchdog.now_ms = now_ms;
+    event.can.watchdog.missing_mask = missing_mask;
+    event.can.watchdog.status = status;
+    enqueue_log(&event);
+}
+
 static const char *origin(mediciones_origen_t source)
 {
     if (source == MEDICIONES_ORIGEN_SIMULADO) return "SIM";
@@ -237,11 +259,21 @@ static void logger(void *argument)
         char line[320];
         int length;
         if (event.kind == LOG_BOOT) {
+            const watchdog_reset_t reset = app_watchdog_boot_reset();
             length = snprintf(line, sizeof(line),
-                "BOOT MS=%lu AutoNode iniciado PERIOD_MS=100 LED_MS=500 TEMP=%s MOTOR=%s PWM_HZ=%lu\r\n",
+                "BOOT MS=%lu AutoNode iniciado PERIOD_MS=100 LED_MS=500 TEMP=%s MOTOR=%s PWM_HZ=%lu RESET=%s RESET_FLAGS=%08lX\r\n",
                 (unsigned long)app_clock_ms(),
                 AUTONODE_TEMP_SIMULADA ? "SIM" : "NTC_PA0",
-                AUTONODE_MOTOR_POT ? "PA1_PA10" : "OFF", (unsigned long)MOTOR_PWM_HZ);
+                AUTONODE_MOTOR_POT ? "PA1_PA10" : "OFF", (unsigned long)MOTOR_PWM_HZ,
+                reset.independent_watchdog ? "IWDG" : reset.flags ? "OTHER" : "UNKNOWN",
+                (unsigned long)reset.flags);
+        } else if (event.kind == LOG_WATCHDOG) {
+            static const char *const names[] = {
+                "ARMED", "INJECTED", "STALLED", "START_FAILED", "REFRESH_FAILED"
+            };
+            length = snprintf(line, sizeof(line), "WATCHDOG MS=%lu EVENT=%s MISSING=0x%02lX STATUS=%u\r\n",
+                (unsigned long)event.can.watchdog.now_ms, names[event.can.watchdog.event],
+                (unsigned long)event.can.watchdog.missing_mask, (unsigned)event.can.watchdog.status);
         } else if(event.kind==LOG_PERSIST){
             const persist_metrics_t *p=&event.can.persist;
             length=snprintf(line,sizeof(line),
@@ -329,6 +361,7 @@ static void signals_task(void *argument)
     TickType_t last = xTaskGetTickCount();
     uint32_t due_ms=app_clock_ms();
     for (;;) {
+        app_watchdog_inject_if_requested();
         uint32_t late_ms = ticks_ms((TickType_t)(xTaskGetTickCount() - last));
         uint32_t started_ms=app_clock_ms(),wall_late=started_ms-due_ms;
         if(wall_late<0x80000000U && wall_late>late_ms)late_ms=wall_late;
@@ -358,6 +391,7 @@ static void signals_task(void *argument)
         if (duration_ms>=SAMPLE_PERIOD_MS || (TickType_t)(xTaskGetTickCount() - last) >= pdMS_TO_TICKS(SAMPLE_PERIOD_MS))
             g_app_debug.overruns++;
         taskEXIT_CRITICAL();
+        app_watchdog_progress(APP_WDG_SIGNALS);
         due_ms+=SAMPLE_PERIOD_MS;
         vTaskDelayUntil(&last, pdMS_TO_TICKS(SAMPLE_PERIOD_MS));
     }
@@ -505,6 +539,7 @@ static void diagnosis_task(void *argument)
     if(!persistencia_boot_valid())(void)queue_desired(&state,0U);
     for(;;){
         diagnosis_step(&state);
+        app_watchdog_progress(APP_WDG_DIAGNOSIS);
         /* Lower-priority persistence/logger must run even with continuous commands. */
         vTaskDelay(pdMS_TO_TICKS(1U));
         uint32_t now=app_clock_ms(),remaining=state.next_eval_ms-now;
@@ -515,6 +550,7 @@ static void diagnosis_task(void *argument)
 
 void app_init(void)
 {
+    app_watchdog_init();
     require(app_clock_init()==DRIVER_OK);
     diagnosis_handle=NULL;
     g_app_config_save_requested=false;
@@ -536,4 +572,7 @@ void app_init(void)
     require(xTaskCreate(persistencia_task, "persistencia", 256U, NULL, tskIDLE_PRIORITY + 1U, NULL) == pdPASS);
     require(xTaskCreate(comunicaciones_task, "comunicaciones", 384U, NULL, tskIDLE_PRIORITY + 4U, NULL) == pdPASS);
     require(xTaskCreate(heartbeat, "heartbeat", 128U, NULL, tskIDLE_PRIORITY + 1U, NULL) == pdPASS);
+#if AUTONODE_WATCHDOG
+    require(xTaskCreate(app_watchdog_task, "supervision", 160U, NULL, tskIDLE_PRIORITY + 5U, NULL) == pdPASS);
+#endif
 }

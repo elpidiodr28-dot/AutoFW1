@@ -1,0 +1,42 @@
+\chapter{Tareas y coordinación en FreeRTOS}
+\label{cap:tareas}
+
+\section{Elección de FreeRTOS}
+
+La adquisición requiere una cadencia regular, las consultas CAN llegan en momentos variables y las operaciones de Flash y UART tienen sus propios tiempos. FreeRTOS permite asignar a cada actividad una prioridad y una forma de espera. En el STM32 de un solo núcleo, el planificador ejecuta la tarea lista de mayor prioridad. Cuando una tarea se bloquea esperando un evento o el próximo período, otra puede utilizar el procesador. El perfil de banco utiliza planificación con preempción y un tick de 1 ms~\cite{freertos-plan,fuentes}.
+
+Las prioridades iniciales se definieron según la necesidad de atender el bus y mantener la adquisición periódica. Las tareas que transmiten registros o escriben en Flash quedaron en niveles inferiores. Las mediciones disponibles permiten describir el comportamiento del banco en las condiciones ensayadas. La aceptación bajo carga se trata en R8.
+
+\section{Mecanismos de coordinación}
+
+En el perfil MCP2515 se usan seis colas de cuatro elementos. Se destinan al registro UART, los comandos locales, las solicitudes y respuestas de diagnóstico y las operaciones y confirmaciones de persistencia. Las colas trasladan el contenido de los mensajes. Una notificación directa despierta a diagnóstico cuando llega una solicitud o termina una escritura. Las copias breves de datos compartidos, como la última muestra, se protegen mediante secciones críticas~\cite{freertos-colas,fuentes}.
+
+La aplicación asigna el ADC a señales, el SPI del MCP2515 a comunicaciones, UART a registro y Flash a persistencia. Con este reparto, las colas, las notificaciones y las secciones críticas breves cubrieron las necesidades de sincronización del banco. Por esa decisión de arquitectura se prescindió de mutex y semáforos en la aplicación, aunque la configuración de FreeRTOS mantiene habilitado el soporte de mutex.
+
+Una ampliación concreta sería conectar la salida de interrupción del MCP2515 y usar un semáforo binario para despertar a comunicaciones cuando haya tramas por leer. Si más adelante una tarea de persistencia y la de comunicaciones compartieran el mismo bus SPI con una memoria externa, un mutex podría proteger cada transacción~\cite{freertos-semaforos,freertos-mutex}.
+
+\section{Responsabilidades y prioridades}
+
+Los niveles de la tabla~\ref{tab:tareas} son relativos a la tarea Idle, de prioridad 0. Las interrupciones se configuran con otra escala.
+
+\begin{table}[H]
+\centering\small\linespread{1.08}\selectfont
+\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\textwidth}{@{}l c L{0.23\textwidth} Y@{}}
+\toprule
+Tarea & Nivel & Activación & Motivo \\
+\midrule
+Supervisión & 5 & Cada 100 ms & Revisa el progreso de las tareas críticas. La comprobación es breve y vuelve a esperar. \\
+Comunicaciones & 4 & Espera acotada y lotes de hasta ocho tramas recibidas & Atiende CAN con poca demora y deja tiempo de ejecución a las demás tareas entre pasadas. \\
+Señales & 3 & Cada 100 ms & Mantiene la cadencia de adquisición y publica una muestra para diagnóstico. \\
+Diagnóstico & 2 & Notificaciones y evaluación cada 100 ms & Atiende consultas y actualiza el DTC con las muestras disponibles. Delega el guardado a persistencia. \\
+Persistencia & 1 & Solicitudes en cola & Serializa las escrituras y comunica si cada una se completó. \\
+Registro & 1 & Eventos en cola & Extrae y transmite los mensajes UART con una espera acotada por envío. \\
+LED de actividad & 1 & Cambio cada 500 ms & Indica que el sistema está ejecutándose. \\
+\bottomrule
+\end{tabularx}
+\caption{Tareas y prioridades de aplicación del perfil de banco.}
+\label{tab:tareas}
+\end{table}
+
+El proyecto de STM32CubeIDE conserva el hilo generado \codigo{defaultTask}. Se ejecuta con prioridad 3 y se limita a realizar \codigo{osDelay(1)} en un bucle. El watchdog se crea en los perfiles que lo habilitan. Las prioridades de aplicación coinciden con las de las seis tareas previstas en el anteproyecto~\cite[§2.3]{anteproyecto}.

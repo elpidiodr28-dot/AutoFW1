@@ -1,0 +1,10 @@
+\chapter{Introducción}
+\label{cap:introduccion}
+
+AutoNode FW es un proyecto de firmware orientado al diagnóstico de una unidad de control electrónica (ECU). Se desarrolló en el marco de Automotive Lab, donde AutoNode HW proporciona la plataforma de hardware y VirtualECU es el entorno previsto para generar consultas y realizar ensayos. El trabajo de AutoNode FW abarca la adquisición de señales, las comunicaciones y los servicios que permiten detectar una falla, conservar su registro y recuperar el funcionamiento ante un bloqueo~\cite{anteproyecto,guion}.
+
+La necesidad que dio origen al proyecto fue disponer de un nodo de diagnóstico que pudiera probarse en condiciones conocidas, sin depender de un vehículo. En un banco es posible partir de una temperatura normal, elevarla durante un tiempo determinado y observar si la ECU registra una falla. Luego se puede restablecer la temperatura, apagar la placa y comprobar si el registro sigue disponible. Repetir la secuencia con las mismas entradas permite comparar el comportamiento después de un cambio en el firmware.
+
+Para construir ese banco también fue necesario coordinar trabajos con ritmos distintos. Mientras la ECU atiende una consulta, debe seguir actualizando sus lecturas, evaluando fallas y registrando eventos. Además, parte del desarrollo debía avanzar mientras se definían las interfaces y se disponía de la placa de AutoNode HW. Se utilizó una Blue Pill durante el semestre y se comenzó con valores simulados de temperatura y régimen de giro (RPM). El banco final incorporó un sensor de temperatura real y un escáner externo sobre CAN clásico.
+
+A partir de estas necesidades se definieron los objetivos que se presentan en el capítulo siguiente. Los capítulos posteriores describen la arquitectura y el reparto de tareas en FreeRTOS, el proceso de integración y los resultados obtenidos en escritorio y en el banco físico.

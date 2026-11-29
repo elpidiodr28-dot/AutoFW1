@@ -1,0 +1,59 @@
+\chapter{Criterios de aceptación y alcance}
+\label{cap:trazabilidad}
+
+\section{Entregables}
+
+La tabla~\ref{tab:entregables} identifica los ocho entregables de la sección 5.1 del anteproyecto. La descripción se refiere a los archivos y a los ensayos disponibles en el repositorio~\cite{anteproyecto,fuentes}.
+
+\begin{table}[htbp]
+\centering\small\linespread{1.08}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}L{0.30\textwidth}Y@{}}
+\toprule
+Entregable & Estado \\
+\midrule
+1. Código fuente & Disponible en el repositorio, organizado en aplicación, controladores y plataforma. \\
+2. Proyecto de compilación & Disponible para Blue Pill. La configuración y la compilación para AutoNode HW quedan pendientes. \\
+3. Documento de arquitectura & Este borrador reúne la descripción de módulos, interfaces, tareas y prioridades. Queda completar la revisión final del equipo. \\
+4. Adquisición y CAN/CAN FD & Entrega parcial. Temperatura real y RPM simuladas, con comunicación CAN clásica de banco. CAN FD sigue pendiente. \\
+5. Subconjunto OBD-II & Implementado. Se comprobaron los vectores en escritorio y la temperatura en el banco integrado. \\
+6. Servicios de sistema & Implementados registro, configuración, persistencia, watchdog y recuperación. Los ensayos pendientes figuran en R6, R8 y R9. \\
+7. Pruebas y evidencias & Disponibles los procedimientos, las capturas y los registros. La matriz siguiente indica los ensayos que falta completar. \\
+8. Demostración integrada & Parcial en banco equivalente. Quedan el recorrido completo del DTC por CAN y la evidencia sobre AutoNode HW. \\
+\bottomrule
+\end{tabularx}
+\caption{Estado de los entregables previstos.}
+\label{tab:entregables}
+\end{table}
+
+\section{Pruebas de aceptación}
+
+Los criterios de esta matriz corresponden al cuadro 3 del anteproyecto, páginas impresas 17 y 18. Los tiempos de aceptación corresponden al banco académico~\cite{anteproyecto}.
+
+{\small\linespread{1.06}\selectfont
+\setlength{\LTpre}{4pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{longtable}{@{}L{0.12\textwidth}L{0.415\textwidth}L{0.415\textwidth}@{}}
+\toprule
+Criterio & Resultado observado & Alcance pendiente \\
+\midrule
+\endfirsthead
+\toprule
+Criterio & Resultado observado & Alcance pendiente \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+R1. Arranque & Arranque FreeRTOS, UART y CAN con reinicios de banco registrados. & Diez reinicios normales en la placa objetivo, con respuesta y control de pila. \\
+R2. Señales & Temperatura simulada y NTC real por CAN. Pote y PWM por UART. RPM simuladas. & Perfil de valores completo, comparación del NTC con referencia y acuerdo sobre RPM físicas. \\
+R3. CAN & CAN clásico físico a 125 kbit/s en la Blue Pill y el escáner. & 1000 tramas por sentido a 10 tramas/s, con verificación de pérdidas, duplicados y contenido. El ensayo separado de CAN FD quedó pendiente con el cambio de alcance. \\
+R4. OBD-II & Cien secuencias en escritorio y borrado confirmado con Flash simulada. \codigo{TEMP} verificado en AutoFW1 físico. El banco independiente respondió RPM. & Repetir las cien secuencias en el banco integrado con una solicitud pendiente por vez. Comparar valores y respuestas e incluir longitud inválida y PID no soportado. \\
+R5. DTC & P0217 confirmado en 2004 ms y conservado al pasar a condición normal. Se verificó el borrado a temperatura normal. & Pulso corto y reconfirmación tras borrar con la falla todavía presente, ambos en placa. \\
+R6. Flash & Un ciclo físico de guardado, recuperación y borrado con confirmación por UART. Integridad y configuración probadas en escritorio. & Completar los diez ciclos físicos y verificar en placa la recuperación de configuración y el rechazo de un registro inválido. \\
+R7. Watchdog & \textbf{Cumplido en Blue Pill.} Cinco ciclos dentro de 5 s con causa IWDG registrada. Máximo medido de 1423 ms. & Volver a comprobar la recuperación si cambia la plataforma. \\
+R8. Tiempo real & Período de señales de 100 ms y métricas de demora y sobrepaso disponibles. & Dos pasadas de diez minutos a 10 consultas/s con registro activo, una con cambios de DTC y escrituras en Flash. Verificar retraso de inicio de hasta 10 ms y fin antes de la próxima activación. \\
+R9. Registro & Arranque, muestras, DTC, borrado y causa de reinicio con tiempos. Una captura breve mostró cero descartes y errores de transmisión. & Verificar ausencia de pérdidas en el ensayo nominal y que la saturación aumenta el contador mientras siguen la adquisición y CAN. \\
+R10. Integración & Banco físico con NTC, PWM, consulta CAN, UART y watchdog. Evidencia de DTC y Flash en pasada aparte. & Recorrido externo de consulta y borrado del DTC en la misma pasada e integración con AutoNode HW. \\
+\end{longtable}
+}

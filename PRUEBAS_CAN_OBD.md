@@ -3,7 +3,7 @@
 Incremento aprobado e implementado el 12/11/2026 sobre Blue Pill STM32F103C8T6.
 Ver [diseño](docs/superpowers/specs/2026-11-12-can-obd-design.md) y
 [resultados de software](docs/evidence/2026-11-12-can-obd.md).
-Los ensayos de placa de esta guía están **pendientes**.
+Esta guía documenta el ensayo previsto en loopback bxCAN. Para los resultados posteriores sobre el bus físico con MCP2515, ver [la prueba final](CHECKLIST_ENTREGA.md#prueba-final-de-banco-en-blue-pill) y [el alcance OBD-II por tipo de evidencia](docs/INSUMOS_INFORME_FINAL.md#obd-ii-en-autonode-fw).
 
 ## Qué hace y para qué sirve
 
@@ -31,9 +31,9 @@ además del cableado y las terminaciones. El loopback no valida ese montaje.
 1. Actualizar el proyecto en STM32CubeIDE con F5 y recompilar Debug. Deben
    compilarse las fuentes nuevas `isotp_sf.c`, `obd.c`, `diagnostico.c`,
    `can_tx_job.c`, `can_link.c` y `comunicaciones.c`, además de `dtc.c`.
-2. Conservar `AUTONODE_CAN_LOOPBACK=1`, valor predeterminado en
-   `Core/Inc/autonode_build.h`. PB8/RX y PB9/TX mantienen la asignación previa;
-   la velocidad nominal configurada es 500 kbit/s con HSI de 8 MHz.
+2. Compilar el perfil bxCAN con `AUTONODE_CAN_LOOPBACK=1` para este ensayo.
+   El perfil vigente por defecto deja ese valor en 0. PB8/RX y PB9/TX mantienen
+   la asignación previa y la velocidad nominal es 500 kbit/s con HSI de 8 MHz.
 3. Para ensayar sin NTC definir `AUTONODE_TEMP_SIMULADA=1`; opcionalmente
    `AUTONODE_MOTOR_POT=0`. Recompilar todos los archivos. Los valores iniciales
    son 85 °C y 1000 RPM. Sin simulación se necesita una adquisición NTC válida

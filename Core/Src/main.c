@@ -188,8 +188,8 @@ static void MX_CAN_Init(void)
 {
 
   /* USER CODE BEGIN CAN_Init 0 */
-#if AUTONODE_WOKWI
-  /* CAN is unavailable in this target. Do not initialize hardware or fake frames. */
+#if AUTONODE_WOKWI || AUTONODE_CAN_MCP2515
+  /* The selected CAN backend does not use the built-in controller. */
   return;
 #endif
   /* USER CODE END CAN_Init 0 */

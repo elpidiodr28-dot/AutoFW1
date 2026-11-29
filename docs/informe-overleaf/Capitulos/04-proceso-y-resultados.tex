@@ -1,0 +1,48 @@
+\chapter{Pruebas y resultados}
+\label{cap:resultados}
+
+\section{Método de validación}
+
+Se recurrió a tres tipos de ensayo. En escritorio se probaron reglas de diagnóstico y persistencia con entradas controladas y sustitutos de CAN y Flash. En el primer ensayo CAN entre la Blue Pill y el escáner se utilizó una imagen que devolvía valores fijos. Con AutoFW1 integrado se comprobaron el sensor de temperatura, la salida PWM y la recuperación de la consulta tras un reinicio. El DTC y su conservación en Flash se observaron en otra pasada con entradas simuladas y control por depurador. Los criterios del anteproyecto y el alcance de cada resultado figuran en el anexo~\ref{cap:trazabilidad}.
+
+Para reproducir una prueba se requiere conocer la configuración del banco y la imagen utilizada, los valores aplicados y el registro que sustenta el resultado. El anexo~\ref{anexo:evidencias} conserva las configuraciones de compilación, diagramas y capturas disponibles.
+
+\section{Arranque y registro UART}
+
+Antes de probar CAN en la Blue Pill necesitábamos confirmar que el firmware arrancaba y poder ver lo que hacía. El ST-Link nos sirvió para cargar la imagen y depurarla. Después de corregir el cableado SWD, pudimos detener el programa en STM32CubeIDE y revisar sus variables. Para observarlo mientras corría, usamos la segunda ESP32 como puente UART hacia la PC. Así podíamos ver al mismo tiempo lo que pedía el escáner y lo que ocurría del lado de la ECU.
+
+Esa salida también nos ayudó a encontrar un problema cuando juntamos CAN y el resto del firmware. Algunas líneas del monitor llegaban cortadas. El propio registro mostró que aumentaban los errores de transmisión UART. Espaciamos las lecturas por SPI del MCP2515 para darle más tiempo a la tarea que escribe el registro. En la captura siguiente volvimos a ver líneas completas y los contadores de errores y descartes en cero.
+
+\section{Consulta de temperatura por CAN}
+
+Con AutoFW1 integrado, el escáner mostró 27~$^\circ$C a temperatura ambiente y 32~$^\circ$C después de calentar el NTC con los dedos. El cambio se observó en los bytes devueltos por la Blue Pill. El ensayo verificó que la consulta seguía a una entrada física. La comparación con un instrumento de referencia queda pendiente para evaluar la exactitud~\cite{fuentes}.
+
+\section{Sobretemperatura y persistencia del DTC}
+
+Para comprobar qué información queda disponible después de un episodio de sobretemperatura se observó el estado del DTC P0217 por UART durante la falla, después de normalizar la entrada y al volver a encender la placa~\cite{fuentes}.
+
+Para probarlo con valores controlados, empezamos con 85~$^\circ$C y subimos la temperatura simulada a 105~$^\circ$C. En el banco, la temperatura tiene que mantenerse por encima de 100~$^\circ$C durante dos segundos antes de confirmar la falla. De ese modo, una subida breve no debería dejar un código guardado. La confirmación apareció 2004 ms después de la primera lectura alta. Al volver a 85~$^\circ$C, la condición activa pasó a normal. El P0217 siguió guardado. El umbral de retorno es 95~$^\circ$C o menos, para evitar cambios repetidos si la temperatura oscila cerca del límite.
+
+\begin{figure}[H]
+  \centering
+  \input{Diagramas/recorrido-dtc}
+  \caption{El ensayo siguió la temperatura y el registro del DTC mientras la condición cambiaba.}
+\end{figure}
+
+Después cortamos la alimentación. Al encender la placa, el registro seguía disponible en Flash. Pedimos el borrado desde el depurador, esperamos la confirmación de la escritura y volvimos a cortar la alimentación. En el siguiente arranque el DTC seguía ausente. Esas capturas están en el anexo.
+
+También ensayamos en la Mac qué pasaría si el borrado se pidiera desde el escáner. Al principio, la prueba revisaba tarde si había una respuesta lista y el plazo se vencía. Ajustamos el programa de prueba y volvimos a correrlo. Con CAN y Flash simulados, se pudo consultar el P0217, pedir el borrado, confirmar la escritura y devolver \codigo{44}. Al simular otro arranque, la consulta mostró que el código ya no estaba guardado. Queda pendiente capturar ese recorrido completo con el escáner conectado a la placa~\cite{registro-obd}.
+
+\section{Del potenciómetro a la salida PWM}
+
+El potenciómetro nos permitió probar una orden parecida a la de un acelerador. Al girarlo, la Blue Pill cambia la proporción de tiempo que su salida PWM queda en alto. Con la salida habilitada observamos 0\,\%, 35,9\,\% y 100\,\% en tres posiciones. También vimos en el osciloscopio una señal cercana a 20 kHz en una toma provisional. La lectura de RPM del escáner permaneció simulada. La prueba comprobaba la orden de PWM y aún faltaba medir el giro de un motor real.
+
+\section{Recuperación mediante watchdog}
+
+La sobretemperatura es una condición que el diagnóstico registra. Un bloqueo es un problema distinto: parte del firmware deja de avanzar. Para comprobar que la ECU podía recuperarse, suspendimos deliberadamente la tarea que actualiza las señales. El supervisor detectó la falta de progreso y dejó de refrescar el watchdog. La placa se reinició y UART informó la causa.
+
+La comprobación terminó cuando el escáner volvió a recibir una respuesta. Registramos los dos puertos con el mismo reloj de la PC y repetimos la prueba cinco veces. La respuesta volvió entre 1,408 y 1,423 s después de la inyección, dentro de los 5 s previstos. Por último, repetimos el recorrido con el NTC conectado. Después del reinicio, el escáner leyó de nuevo 27~$^\circ$C en 1,414 s. Los tiempos de cada ciclo se conservan en el anexo~\ref{anexo:detalle}.
+
+\section{Temporización y carga}
+
+En una captura breve de arranque, el intervalo entre muestras estuvo entre 98 y 102 ms. El firmware registra demoras de inicio, sobrepasos, margen de pila y memoria disponible. Para completar R8 quedan las dos pasadas de diez minutos a diez consultas por segundo, incluida una pasada con cambios del DTC y escrituras en Flash. La saturación controlada de la cola de registro y la continuidad de adquisición y comunicaciones bajo esa condición corresponden a R9~\cite{anteproyecto,fuentes}.

@@ -1,6 +1,7 @@
 #include "comunicaciones.h"
 #include "app.h"
 #include "app_clock.h"
+#include "app_watchdog.h"
 #include "autonode_build.h"
 #include "FreeRTOS.h"
 #include "task.h"
@@ -117,5 +118,9 @@ void comunicaciones_poll(void)
 void comunicaciones_task(void *argument)
 {
     (void)argument;comunicaciones_start();
-    for(;;){comunicaciones_poll();vTaskDelay(pdMS_TO_TICKS(view.ready?1U:100U));}
+    for (;;) {
+        comunicaciones_poll();
+        app_watchdog_progress(APP_WDG_COMMUNICATIONS);
+        vTaskDelay(pdMS_TO_TICKS(view.ready ? 1U : 100U));
+    }
 }

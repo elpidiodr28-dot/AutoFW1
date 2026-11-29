@@ -1,0 +1,33 @@
+\chapter{Guía de mensajes UART}
+\label{anexo:uart}
+
+El registro usa USART2 a 115200 baudios, 8N1. \codigo{MS} representa milisegundos y vuelve a empezar al reiniciar la ECU. En el ensayo del watchdog, las marcas de recepción en la PC permiten medir todo el intervalo con un reloj común.
+
+{\small\linespread{1.08}\selectfont
+\renewcommand{\arraystretch}{1.09}
+\begin{longtable}{@{}L{0.17\textwidth}L{0.77\textwidth}@{}}
+\toprule
+Mensaje & Interpretación \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\codigo{BOOT} & Perfil, período de adquisición, frecuencia de PWM y causa de reinicio. \codigo{RESET=IWDG} identifica el watchdog. \\
+\codigo{DATA} & Número de muestra, temperatura en décimas de grado, RPM, origen y validez de ambas variables. \codigo{ADC} y \codigo{MV} corresponden al NTC, \codigo{POT} al ADC del pote. \codigo{PWM\_REQ} y \codigo{PWM} van de 0 a 1000, \codigo{MEN} indica salida habilitada y \codigo{MERR}/\codigo{MOUTERR} registran su estado. \\
+\codigo{HEALTH} & Descartes de registro, errores de UART, demoras, sobrepasos, heap libre mínimo y márgenes de pila. \\
+\codigo{CAN} & Recepción y transmisión, descartes, errores y estado del port. En esta línea, \codigo{TXERR} corresponde al tráfico CAN. \\
+\codigo{CAN\_REPLY} & Identificador, longitud y bytes de la respuesta CAN cuando la Blue Pill actúa como solicitante en su modo de prueba. \\
+\codigo{DTC} & Confirmación, retorno a normal o borrado. \codigo{ACTIVE} y \codigo{STORED} indican la condición activa y el registro histórico. \\
+\codigo{PERSIST} & Estado de la Flash al arrancar y después de operaciones. \codigo{SEQ} identifica la secuencia, \codigo{SAVED} cuenta las escrituras confirmadas y \codigo{STORED} indica si el DTC está guardado. \\
+\codigo{WATCHDOG} & Activación, inyección, falta de progreso o fallo del supervisor. \codigo{MISSING=0x01} identifica señales, \codigo{0x02} comunicaciones y \codigo{0x04} diagnóstico. \\
+\end{longtable}
+}
+
+\section{Lectura representativa}
+
+La muestra indica 27,0~$^\circ$C del NTC, 1000 RPM simuladas y 91,5\,\% de duty aplicado.
+
+\begin{lstlisting}
+DATA N=767 MS=76635 TEMP_DC=270 TV=1 TS=REAL RPM=1000 RV=1 RS=SIM
+ADC=1959 MV=1578 TERR=0 POT=3720 PWM_REQ=915 PWM=915 MEN=1 MERR=0 MOUTERR=0
+\end{lstlisting}

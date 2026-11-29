@@ -1,0 +1,15 @@
+\chapter{Conclusiones}
+
+\section{Resultados alcanzados}
+
+Cuando presentamos el proyecto, ya teníamos la Blue Pill funcionando y CAN entre dos ESP32. Después logramos unir ambas pruebas. Con el firmware completo pudimos tocar el NTC y ver que el valor del escáner cambiaba. Al detener una tarea, comprobamos que después del reinicio el escáner volvía a leer el sensor.
+
+También comprobamos que apagar la ECU no borra el historial de una falla. Para acreditar el recorrido de diagnóstico completo todavía queda reunir la lectura y el borrado del P0217 desde el escáner CAN, con sus tramas y el resultado después del reinicio. El anexo de criterios indica el alcance de cada prueba y qué ensayos quedan abiertos.
+
+La separación entre la aplicación y los periféricos permitió mantener la lógica de diagnóstico al incorporar un controlador CAN externo. Las pruebas también permitieron ajustar el sondeo de ese controlador para que el registro UART pudiera seguir funcionando. La recuperación por watchdog cumplió el criterio de aceptación en Blue Pill. La integración sobre AutoNode HW, CAN FD y las campañas de aceptación que se detallan en el anexo~\ref{cap:trazabilidad} siguen abiertas.
+
+\section{Integración y trabajo futuro}
+
+La siguiente etapa es probar el firmware en la placa AutoNode HW. Primero hay que confirmar el microcontrolador, la alimentación y los pines. Después se puede cargar la imagen, observar el arranque por UART y repetir una consulta CAN. Queda pendiente incorporar a este informe la captura de esa integración.
+
+Con más tiempo, usaríamos el pote para comandar un motor DC de 9 V mediante PWM, un driver y una fuente externa. Con un sensor Hall u óptico en el eje mediríamos las RPM y las mostraríamos por UART y CAN. También quedaron como mejoras los patrones del LED y un registro UART resumido.

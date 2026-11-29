@@ -8,10 +8,13 @@ $includes = '/I"../../App/Inc" /I"../../Drivers/common/Inc"'
 foreach ($directory in Get-ChildItem (Join-Path $projectRoot 'Drivers') -Directory) {
     if (Test-Path (Join-Path $directory.FullName 'Inc')) { $includes += ' /I"../../Drivers/' + $directory.Name + '/Inc"' }
 }
-$driverSources = '../../Drivers/uart/Src/uart.c ../../tests/fakes/port_uart_fake.c ../../Drivers/temperatura/Src/temperatura.c ../../tests/fakes/port_temperatura_fake.c ../../tests/fakes/port_motor_fake.c ../../tests/fakes/port_can_fake.c ../../tests/fakes/port_memoria_fake.c'
-foreach ($name in @('can', 'rpm', 'motor', 'memoria', 'watchdog')) {
+$watchdogDriver = '../../Drivers/watchdog/Src/watchdog.c'
+$watchdogFake = '../../tests/fakes/port_watchdog_fake.c'
+$watchdogApp = "../../App/Src/app_watchdog.c $watchdogDriver"
+$driverSources = "../../Drivers/uart/Src/uart.c ../../tests/fakes/port_uart_fake.c ../../Drivers/temperatura/Src/temperatura.c ../../tests/fakes/port_temperatura_fake.c ../../tests/fakes/port_motor_fake.c ../../tests/fakes/port_can_fake.c ../../tests/fakes/port_memoria_fake.c $watchdogDriver $watchdogFake"
+foreach ($name in @('can', 'rpm', 'motor', 'memoria')) {
     foreach ($source in Get-ChildItem (Join-Path $projectRoot "Drivers/$name/Src") -Filter '*.c') {
-        if ($source.Name -in @('port_motor.c', 'port_motor_pot.c', 'port_can.c', 'port_memoria.c')) { continue }
+        if ($source.Name -in @('port_motor.c', 'port_motor_pot.c', 'port_can.c', 'port_can_mcp2515.c', 'port_memoria.c')) { continue }
         $driverSources += ' "../../Drivers/' + $name + '/Src/' + $source.Name + '"'
     }
 }
@@ -52,7 +55,7 @@ cl /nologo /W4 /WX /std:c11 /TC $includes ../../tests/test_dtc.c ../../App/Src/d
 if not "%errorlevel%"=="0" exit /b %errorlevel%
 test_dtc.exe
 if not "%errorlevel%"=="0" exit /b %errorlevel%
-cl /nologo /W4 /WX /std:c11 /TC /I"../../tests/fakes/rtos" /I"../../Core/Inc" $includes /DAUTONODE_TEMP_SIMULADA=1 /DAUTONODE_MOTOR_POT=0 ../../tests/test_app_dtc.c ../../App/Src/dtc.c ../../App/Src/mediciones.c ../../App/Src/isotp_sf.c ../../App/Src/obd.c ../../App/Src/diagnostico.c ../../App/Src/can_tx_job.c ../../App/Src/can_link.c ../../App/Src/comunicaciones.c ../../Drivers/can/Src/can_driver.c ../../tests/fakes/port_can_fake.c ../../App/Src/persistencia.c ../../App/Src/persistencia_store.c ../../Drivers/memoria/Src/memoria.c ../../tests/fakes/port_memoria_fake.c /Fe:test_app_dtc.exe
+cl /nologo /W4 /WX /std:c11 /TC /I"../../tests/fakes/rtos" /I"../../Core/Inc" $includes /DAUTONODE_TEMP_SIMULADA=1 /DAUTONODE_MOTOR_POT=0 ../../tests/test_app_dtc.c ../../App/Src/dtc.c ../../App/Src/mediciones.c ../../App/Src/isotp_sf.c ../../App/Src/obd.c ../../App/Src/diagnostico.c ../../App/Src/can_tx_job.c ../../App/Src/can_link.c ../../App/Src/comunicaciones.c ../../Drivers/can/Src/can_driver.c ../../tests/fakes/port_can_fake.c ../../App/Src/persistencia.c ../../App/Src/persistencia_store.c ../../Drivers/memoria/Src/memoria.c ../../tests/fakes/port_memoria_fake.c $watchdogApp $watchdogFake /Fe:test_app_dtc.exe
 if not "%errorlevel%"=="0" exit /b %errorlevel%
 test_app_dtc.exe
 if not "%errorlevel%"=="0" exit /b %errorlevel%
@@ -79,6 +82,10 @@ if not "%errorlevel%"=="0" exit /b %errorlevel%
 cl /nologo /W4 /WX /std:c11 /TC /I"../../tests/fakes/rtos" /I"../../Core/Inc" $includes ../../tests/test_app_clock.c ../../App/Src/app_clock.c /Fe:test_app_clock.exe
 if not "%errorlevel%"=="0" exit /b %errorlevel%
 test_app_clock.exe
+if not "%errorlevel%"=="0" exit /b %errorlevel%
+cl /nologo /W4 /WX /std:c11 /TC /I"../../tests/fakes/rtos" /I"../../Core/Inc" $includes ../../tests/test_app_watchdog.c $watchdogApp /Fe:test_app_watchdog.exe
+if not "%errorlevel%"=="0" exit /b %errorlevel%
+test_app_watchdog.exe
 if not "%errorlevel%"=="0" exit /b %errorlevel%
 cl /nologo /W4 /WX /std:c11 /TC /I"../../tests/fakes/rtos" /I"../../Core/Inc" $includes ../../tests/test_persistencia.c ../../App/Src/persistencia.c ../../App/Src/persistencia_store.c ../../Drivers/memoria/Src/memoria.c ../../tests/fakes/port_memoria_fake.c /Fe:test_persistencia.exe
 if not "%errorlevel%"=="0" exit /b %errorlevel%

@@ -1,0 +1,50 @@
+\chapter{Objetivos y alcance}
+\label{cap:objetivos}
+
+\section{Objetivo general}
+
+El objetivo general fue desarrollar firmware sobre STM32 y FreeRTOS para una ECU de diagnóstico basada en un subconjunto de OBD-II. El anteproyecto planteó adquirir y gestionar señales, comunicarse por CAN clásico y CAN FD, incorporar diagnóstico, registro, configuración, persistencia y supervisión, e integrar el firmware con VirtualECU para su validación~\cite[§§1.4 y 1.5]{anteproyecto}.
+
+\section{Objetivos específicos}
+
+La tabla~\ref{tab:objetivos} resume los ocho objetivos del anteproyecto y el estado de cada uno al cierre documentado del banco, el 28 de noviembre de 2026. Las condiciones de aceptación y las pruebas que quedan abiertas se detallan en el anexo~\ref{cap:trazabilidad}.
+
+{\small\linespread{1.10}\selectfont
+\setlength{\LTpre}{4pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{longtable}{@{}L{0.28\textwidth}L{\dimexpr0.72\textwidth-2\tabcolsep\relax}@{}}
+\caption{Objetivos específicos y estado al cierre del banco.}\label{tab:objetivos}\\
+\toprule
+Objetivo & Estado y evidencia \\
+\midrule
+\endfirsthead
+\toprule
+Objetivo & Estado y evidencia \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1. Arquitectura modular en FreeRTOS &
+\textbf{Implementado en Blue Pill.} Se organizaron tareas, prioridades, colas, notificaciones y adaptaciones de hardware. Quedan abiertos los diez reinicios de aceptación en la placa objetivo (R1). \\
+2. Temperatura y RPM &
+\textbf{Comprobado parcialmente en banco.} Se usaron fuentes simuladas y se leyó un NTC real por CAN. Las RPM permanecieron simuladas. Queda pendiente completar el perfil R2 y acordar la entrada física de RPM. \\
+3. Comunicación CAN clásico y CAN FD &
+\textbf{Cumplimiento parcial.} Se comprobó intercambio físico en CAN clásico a 125 kbit/s. Queda pendiente la campaña de tramas de R3. CAN FD quedó sin implementar y sin ensayar. \\
+4. Subconjunto OBD-II &
+\textbf{Implementado con validación parcial.} Se probaron los servicios en escritorio y la consulta de temperatura en el firmware integrado. La campaña completa y la lectura y borrado por CAN del DTC quedan abiertos (R4 y R10). \\
+5. Registro, configuración y persistencia &
+\textbf{Implementado con validación parcial.} Se observaron eventos por UART y un ciclo físico de conservación y borrado del DTC. Faltan la campaña de Flash, la verificación de la configuración en placa y el ensayo de saturación de UART (R6 y R9). \\
+6. Supervisión y recuperación &
+\textbf{Cumplido en Blue Pill.} Cinco suspensiones inducidas terminaron con reinicio y recuperación de la consulta CAN en un máximo medido de 1423 ms, dentro de los 5 s de R7. \\
+7. Comportamiento temporal &
+\textbf{Diseñado e instrumentado.} Se fijaron prioridades y un período de señales de 100 ms. Se observaron intervalos de 98 a 102 ms en una captura breve. Falta verificar los máximos bajo las cargas de R8. \\
+8. Integración y pruebas con VirtualECU &
+\textbf{Demostración parcial.} Se usó el banco equivalente previsto, con una ESP32 como escáner. El recorrido completo por CAN, la integración directa con VirtualECU y la evidencia sobre AutoNode HW quedan sin acreditar (R10). \\
+\end{longtable}
+}
+
+\section{Cambio de alcance de las comunicaciones}
+
+El anteproyecto describe en la sección 2.2 un recorrido de diagnóstico sobre CAN clásico y un ensayo de CAN FD separado. En las secciones 3.2 a 3.4 también incluye CAN FD en el alcance esencial y como transporte del diagnóstico. La prueba de aceptación R3 requiere ensayar cada variante por separado. Durante el semestre se trabajó con una Blue Pill, cuyo controlador interno admite CAN clásico. La placa de AutoNode HW estuvo disponible cerca del cierre y la puesta a punto del bus clásico había llevado más tiempo del previsto. Se priorizó completar el intercambio clásico con el escáner y se dejó CAN FD pendiente como cambio respecto del compromiso original~\cite{anteproyecto,fuentes}.
+
+ISO-TP Multi-Frame, Freeze Frame y la ampliación de parámetros ya figuraban como extensiones en el anteproyecto. El potenciómetro y la salida PWM se incorporaron como apoyo al banco. La definición del alcance distingue estas funciones del diagnóstico mínimo y de la integración originalmente comprometida.

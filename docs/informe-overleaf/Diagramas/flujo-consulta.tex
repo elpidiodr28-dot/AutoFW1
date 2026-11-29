@@ -1,0 +1,21 @@
+\begin{tikzpicture}[
+  font=\small,
+  node distance=8mm,
+  bloque/.style={draw=black!60, fill=black!3, rounded corners=2pt,
+    align=center, minimum width=56mm, minimum height=10mm, inner sep=4pt},
+  senal/.style={bloque,minimum width=32mm},
+  enlace/.style={-{Stealth[length=2.2mm]}, semithick},
+  ida-vuelta/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, semithick},
+  texto/.style={font=\footnotesize,fill=white,inner sep=2pt}]
+  \node[bloque] (escaner) {Escáner ESP32};
+  \node[bloque, below=of escaner] (port) {Interfaz CAN de la Blue Pill\\MCP2515 + TJA1050};
+  \node[bloque, below=of port] (com) {Comunicaciones\\ISO-TP Single Frame};
+  \node[bloque, below=of com] (diag) {Diagnóstico OBD-II\\Usa la muestra para responder};
+  \node[senal, right=20mm of com] (entrada) {NTC en PA0\\o fuente simulada};
+  \node[senal, right=20mm of diag] (muestra) {Señales\\Publica cada 100 ms};
+  \draw[ida-vuelta] (escaner) -- node[texto,right]{CAN clásico a 125 kbit/s} (port);
+  \draw[ida-vuelta] (port) -- node[texto,right]{SPI} (com);
+  \draw[ida-vuelta] (com) -- node[texto,left]{Colas} (diag);
+  \draw[enlace] (entrada) -- (muestra);
+  \draw[enlace] (muestra) -- node[texto, above]{Muestra} (diag);
+\end{tikzpicture}

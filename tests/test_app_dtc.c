@@ -71,6 +71,7 @@ void Error_Handler(void) { assert(!"Unexpected Error_Handler"); abort(); }
 size_t xPortGetMinimumEverFreeHeapSize(void) { return 700U; }
 TickType_t xTaskGetTickCount(void) { return test_tick; }
 UBaseType_t uxTaskGetStackHighWaterMark(TaskHandle_t task) { (void)task; return 64U; }
+void vTaskSuspend(TaskHandle_t task) { (void)task; abort(); }
 void vTaskDelay(TickType_t delay)
 {
     if(in_diagnosis){
@@ -195,7 +196,7 @@ static void reset_app(void)
     if(!preserve_storage)mem_fake_reset();preserve_storage=false;
     can_fake_reset();
     app_init();
-    assert(task_count == 6U);
+    assert(task_count == 7U);
     assert(!app_get_dtc(NULL));
     app_dtc_snapshot_t snapshot;
     assert(app_get_dtc(&snapshot) && !snapshot.ready);

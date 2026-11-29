@@ -107,6 +107,23 @@ En Linux con GCC, `sh tests/run.sh` ejecuta las pruebas C. El UART de host es un
 
 Se reserva heap FreeRTOS de **6144 bytes**: las pilas solicitadas suman 4352 bytes (registro 512 palabras, senales 192, heartbeat/default/Idle 128 cada una); el resto cubre TCB, cola y metadatos del asignador. Esto reemplaza los 4096 previos, insuficientes para esas reservas. El minimo libre y los margenes de pila se deben confirmar en placa con HEALTH. Se habilitan deteccion de desbordamiento de pila y hook de fallo de asignacion; detienen la ejecucion ante un error detectado. No hay mediciones de recursos en hardware para esta version todavia.
 
+## Referencia UART para el informe final
+
+La salida de AutoFW1 usa USART2 a 115200, 8N1. `MS` está en milisegundos y vuelve a empezar en cada arranque. Para cronometrar un reinicio se usa el reloj común del registrador en la PC.
+
+| Línea | Cuándo aparece y qué significa |
+| --- | --- |
+| `BOOT` | Identifica el perfil cargado, los períodos de señales y del LED, la frecuencia nominal del PWM y la causa de reinicio. `RESET=IWDG` confirma un reinicio por watchdog y `RESET_FLAGS` muestra el registro de causas en hexadecimal. |
+| `DATA` | Muestra periódica. `N` es la secuencia. `TEMP_DC` está en décimas de °C, `TV` indica validez y `TS` indica origen. `RPM`, `RV` y `RS` dan velocidad, validez y origen de RPM. `ADC` y `MV` son la lectura y tensión del NTC, `TERR` su estado. `POT` es la lectura ADC del potenciómetro. `PWM_REQ` y `PWM` son los ciclos útiles pedido y aplicado, de 0 a 1000. `MEN` habilita la salida. `MERR` y `MOUTERR` indican el estado de la función y de su salida. |
+| `HEALTH` | Resumen cada diez muestras. Incluye descartes del registro (`DROP`), fallos de transmisión UART (`TXERR`), demora máxima observada (`LATE`), sobrepasos de período (`MISS`), mínimo de heap libre en bytes y margen de pila en palabras. `STK` corresponde a señales, registro y LED. `DTC_STK` y `DTC_REJECT` resumen diagnóstico. |
+| `CAN` | Resumen periódico con tramas recibidas y transmisiones confirmadas. Incluye descartes, tramas inválidas, solicitudes no atendidas, errores, tiempos agotados, margen de pila de comunicaciones y estado general. Su `TXERR` pertenece a CAN. |
+| `CAN_REPLY` | Traza de una respuesta recibida por la propia Blue Pill al actuar como solicitante en el modo de prueba. Registra identificador, longitud y bytes. En el banco con escáner externo, la evidencia equivalente se lee en su monitor. |
+| `DTC` | Cambios del diagnóstico P0217. `EVENT` distingue confirmación, retorno a normal y borrado. `ACTIVE` indica si la falla está activa, `STORED` si el diagnóstico la conserva y `PENDING` si espera confirmación. |
+| `PERSIST` | Lectura del diario Flash al arrancar y resultados de operaciones. `SEQ` identifica el registro, `SAVED` cuenta escrituras confirmadas desde el arranque y `STORED` indica el DTC persistido. `ORIGIN` describe la carga inicial (0 válido, 1 vacío, 2 inválido, 3 no disponible). `READY` indica que el servicio está disponible. |
+| `WATCHDOG` | Eventos de supervisión. `ARMED` indica que el IWDG está activo, `INJECTED` que se solicitó la falla de banco y `STALLED` que faltó progreso. `MISSING` es la máscara de tareas (0x01 señales, 0x02 comunicaciones, 0x04 diagnóstico). |
+
+Para una captura breve del informe bastan `BOOT`, las muestras `DATA` que muestran cada cambio y los eventos del ensayo correspondiente. Los campos internos de cola, pila y ADC pueden quedar en el anexo técnico. Una mejora futura sería ofrecer un modo de registro resumido, con métricas detalladas bajo demanda. [Implementación de los registros](App/Src/app.c).
+
 ## Alcance
 
 Estas tareas cubren observabilidad y senales simuladas. No implementan diagnostico OBD-II, DTC, CAN adicional, persistencia, watchdog ni sensores reales. No se reutiliza la LUT NTC del obligatorio limitada a 80 C para los escenarios de 85/105 C.

@@ -1,0 +1,61 @@
+\chapter{Arquitectura del sistema}
+\label{cap:arquitectura}
+
+\section{Plataforma de desarrollo y de pruebas}
+
+La Blue Pill permitió comenzar la implementación y las pruebas mientras avanzaba AutoNode HW. El proyecto de compilación apunta al STM32F103C8T6. En esta placa se probaron el arranque, las tareas FreeRTOS y la salida UART, y luego se incorporaron el NTC, el potenciómetro y el bus CAN. Para la depuración se utilizó ST-Link por SWD. En el banco final, una ESP32 actuó como escáner CAN y otra como puente UART hacia la computadora~\cite{fuentes}.
+
+La Blue Pill tiene un controlador bxCAN y el repositorio conserva su adaptación. El montaje que produjo las capturas físicas de cierre utiliza un MCP2515 externo conectado por SPI a la Blue Pill y un transceptor TJA1050 para conectarse al par de líneas CAN. El enlace con el escáner operó en CAN clásico a 125 kbit/s. La puesta en marcha de este banco se describe en el capítulo~\ref{cap:integracion}.
+
+\section{Separación entre aplicación y hardware}
+
+La aplicación reúne la lógica de señales, diagnóstico, registro y supervisión. Para acceder a los periféricos utiliza interfaces comunes. Los controladores y sus adaptaciones de plataforma, identificadas en el repositorio como \codigo{port\_*}, concentran las operaciones específicas del microcontrolador o del componente externo. El nivel de plataforma reúne el arranque, la configuración del reloj, las interrupciones y el soporte de STM32 y FreeRTOS.
+
+El cambio de bxCAN al MCP2515 muestra el efecto de esta separación. Ambos tienen formas distintas de recibir y transmitir, pero presentan a la aplicación la misma interfaz de tramas CAN. De esa manera se conservan el transporte y las reglas de diagnóstico. En adquisición, la misma interfaz de señales admite una temperatura simulada o una lectura del NTC. Esto permitió avanzar con los vectores de diagnóstico y con la detección de fallas mientras se trabajaba en la comunicación física~\cite{fuentes,registro-obd}.
+
+\section{Recorrido de una consulta}
+
+La figura~\ref{fig:flujo-consulta} sigue una consulta de temperatura en el banco de cierre. Comunicaciones recibe la trama, el transporte interpreta el contenido y diagnóstico consulta la última muestra que publicó la tarea de señales. La respuesta regresa por comunicaciones y se transmite al escáner. Las señales incluyen valor, origen, validez y marca de tiempo. Así, la respuesta puede basarse en una muestra válida sin esperar una nueva adquisición.
+
+\begin{figure}[!htbp]
+  \centering
+  \input{Diagramas/flujo-consulta}
+  \caption{Recorrido de una consulta de temperatura en el banco integrado.}
+  \label{fig:flujo-consulta}
+\end{figure}
+
+La consulta de un código de falla utiliza el estado almacenado del DTC. Si se solicita su borrado, diagnóstico solicita la escritura a persistencia y espera la confirmación válida antes de preparar la respuesta positiva. UART y el watchdog cumplen funciones de observación y recuperación que acompañan ambos recorridos.
+
+\section{Módulos del firmware}
+
+\subsection{Adquisición y gestión de señales}
+
+La tarea de señales obtiene temperatura y RPM cada 100 ms. En el perfil de sensores, el NTC se lee en PA0 y el potenciómetro en PA1. Las lecturas analógicas comparten el ADC bajo la misma tarea. La posición del potenciómetro puede controlar el ciclo útil de PWM en PA10 cuando la salida está habilitada. Las RPM se obtienen de la fuente simulada en los perfiles ensayados.
+
+\subsection{Comunicaciones CAN}
+
+Comunicaciones recibe y transmite tramas y contabiliza los descartes y vencimientos. El perfil MCP2515 recibe por sondeo SPI y procesa un lote acotado en cada pasada. El port bxCAN recibe mediante interrupción y entrega las tramas a una cola. Ambos perfiles conservan el enlace de diagnóstico de la aplicación.
+
+\subsection{Transporte ISO-TP}
+
+El transporte ISO-TP Single Frame indica cuántos bytes de aplicación contiene una trama y verifica la longitud antes de pasar el mensaje a diagnóstico. El subconjunto elegido utiliza mensajes cortos, de hasta siete bytes de contenido de aplicación en una trama CAN clásica. El recorrido de los bytes de una consulta se desarrolla en el capítulo~\ref{cap:integracion}.
+
+\subsection{Diagnóstico OBD-II}
+
+El servicio diferencia los pedidos de datos actuales de las operaciones sobre códigos de falla. Implementa el mapa de parámetros admitidos, temperatura, RPM, lectura de DTC y solicitud de borrado. Las solicitudes y las respuestas pasan entre comunicaciones y diagnóstico mediante colas. La operación de borrado agrega un intercambio con persistencia y tiene un plazo interno de atención.
+
+\subsection{Detección de fallas y DTC}
+
+Un DTC es un código que identifica una falla. Para P0217, diagnóstico evalúa la temperatura y aplica un tiempo de confirmación y una condición de retorno. Con los valores del banco confirma por encima de 100~$^\circ$C durante dos segundos y vuelve a condición normal a 95~$^\circ$C o menos. La falla activa y el código almacenado se mantienen por separado, de modo que se puede consultar el historial después de que la temperatura se normaliza.
+
+\subsection{Configuración y persistencia}
+
+Persistencia conserva la configuración y el DTC en la Flash interna de la Blue Pill. Guarda registros sucesivos en dos páginas reservadas. Cada registro incluye la versión del formato, un CRC para verificar la integridad y una marca de confirmación. Al iniciar se recupera el último registro válido o se usan los valores de fábrica. La tarea comunica a diagnóstico el resultado de cada operación.
+
+\subsection{Registro UART}
+
+La tarea de registro convierte los eventos de arranque, adquisición y fallas en mensajes UART con marca de tiempo. Los productores pasan sus eventos a una cola de capacidad fija y se contabilizan los descartes cuando se llena. El puente ESP32 permitió observar los mensajes en la computadora mientras el escáner CAN utilizaba su propio puerto. El anexo~\ref{anexo:uart} reúne los campos registrados.
+
+\subsection{Supervisión y watchdog}
+
+La tarea de supervisión comprueba cada 100 ms que señales, comunicaciones y diagnóstico sigan avanzando. Si alguna deja de informar progreso durante 500 ms, la supervisión interrumpe el refresco del watchdog independiente (IWDG). Una vez que la placa se reinicia, se registra la causa de arranque y se restablecen las tareas. El plazo usado para detectar la detención y el tiempo total hasta recuperar una respuesta CAN son mediciones distintas.

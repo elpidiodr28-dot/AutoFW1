@@ -1,0 +1,32 @@
+\chapter{Evidencias de banco}
+\label{anexo:evidencias}
+
+\section{Montaje UART y Flash}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.42\textheight,keepaspectratio]{Diagramas/montaje-uart.png}
+  \caption{Montaje para depuración por SWD y registro UART mediante un puente ESP32.}
+\end{figure}
+
+\section{Capturas y transcripciones}
+
+Las páginas siguientes incorporan los anexos del banco CAN inicial y de la prueba de DTC y Flash. El capítulo~\ref{cap:resultados} cuenta cómo se hicieron las pruebas. El anexo~\ref{anexo:detalle} reúne sus datos de referencia.
+
+\section{Configuraciones de firmware}
+
+En la carpeta AutoFW1, ambos perfiles usan CAN clásico a 125 kbit/s por MCP2515 y watchdog. El segundo agrega NTC y PWM. Las RPM son simuladas.
+
+\begin{lstlisting}
+tools/build.ps1 -Target Mcp2515
+build/watchdog-can/AutoFW1.elf
+
+tools/build.ps1 -Target Mcp2515 -PhysicalInputs
+build/watchdog-can-sensores/AutoFW1.elf
+\end{lstlisting}
+
+Los registros \codigo{r7-20261128-191751-954.log} y \codigo{r7-20261128-201636-579.log} usan el mismo reloj de PC para la inyección por UART (COM5) y la respuesta del escáner (COM6).
+
+% Incluir también la página 3 cuando contenga la captura del bus.
+\includepdf[pages={1,2,4},pagecommand={\thispagestyle{empty}}]{Recursos/evidencia-can.pdf}
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{Recursos/evidencia-dtc-flash.pdf}

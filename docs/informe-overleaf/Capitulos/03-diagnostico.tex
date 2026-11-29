@@ -1,0 +1,46 @@
+\chapter{Proceso de desarrollo e integración}
+\label{cap:integracion}
+
+\section{Organización del trabajo}
+
+El anteproyecto distribuyó el trabajo en tres áreas de referencia: arquitectura y servicios de sistema, comunicaciones y banco, y diagnóstico y señales. Las interfaces comunes permitieron avanzar en paralelo. El diagnóstico se pudo verificar con valores simulados y respuestas esperadas mientras se ajustaba el bus físico. El registro UART también permitió observar el arranque y el estado de las tareas antes de integrar el escáner~\cite[§4.3]{anteproyecto}.
+
+% Completar con el equipo qué implementó y qué probó cada integrante, quién revisó
+% cada módulo y qué actividades se realizaron en conjunto. El anteproyecto indica
+% la asignación propuesta. Usar fuentes del equipo para describir la distribución efectiva.
+
+\section{Primero, comprobar las respuestas}
+
+Antes de llevar todas las consultas al bus, probamos en una computadora qué debía devolver el firmware. En la Mac ejecutamos cien veces un grupo de cuatro consultas y comparamos cada respuesta con los bytes que esperábamos. Comprobamos así que el firmware interpretaba las preguntas y preparaba las respuestas de temperatura, RPM, parámetros admitidos y lectura de fallas. La etapa siguiente era hacer llegar esas mismas preguntas por un cable y ver qué respondía la placa~\cite{registro-obd}.
+
+\section{El primer intercambio entre dos ESP32}
+
+Para saber si una ECU podía responder por CAN, empezamos con dos placas que podíamos probar juntas. Una ESP32 hacía de escáner y la otra devolvía valores simulados. Desde el monitor escribíamos \codigo{TEMP} o \codigo{RPM} y veíamos la respuesta. Eso nos dio una referencia para reconocer la misma consulta cuando cambiáramos una de las placas.
+
+En CAN, los nodos comparten un par de líneas. Cuando el escáner transmite, los demás pueden ver la trama. Cada nodo usa el identificador para decidir qué mensajes le interesan. En nuestro banco, la consulta que debía atender la ECU llegaba con el identificador \codigo{0x7E0}, y la respuesta volvía con \codigo{0x7E8}. Con el mismo identificador de consulta podíamos preguntar por temperatura o RPM. Lo que cambiaba era el contenido de la trama~\cite{iso-diagnostic,fuentes}.
+
+\section{El paso a la Blue Pill}
+
+Para incorporar la Blue Pill, mantuvimos la ESP32 que ya hacía de escáner y reemplazamos el otro nodo. Reutilizamos los módulos MCP2515 del banco. El microcontrolador se comunica con el módulo por SPI, y el transceptor TJA1050 de cada módulo conecta la placa al par de líneas CAN. La figura~\ref{fig:can} muestra cómo quedaron los dos nodos.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Diagramas/montaje-can.png}
+  \caption{La ESP32 que ya usábamos como escáner y la Blue Pill conectadas al mismo bus CAN.}
+  \label{fig:can}
+\end{figure}
+
+Al principio, el escáner no lograba transmitir. Al revisar la Blue Pill vimos que su módulo CAN seguía en modo configuración. Probamos escribir y leer por separado los registros que fijan la velocidad. Con la imagen de banco conseguimos que la Blue Pill respondiera 85~$^\circ$C y 1000 RPM a 125 kbit/s. En esa etapa los valores eran fijos. El paso siguiente fue usar el mismo controlador CAN dentro de AutoFW1, para que la respuesta saliera del módulo de señales y conviviera con el diagnóstico y el watchdog.
+
+En la captura de la imagen independiente, el escáner recibió tramas de otro parámetro antes de encontrar la respuesta esperada. El registro permite verificar los valores finales de temperatura y RPM. Como la captura no tiene marcas temporales, queda abierto el origen de esas tramas y la comprobación de pérdidas y duplicados de R3.
+
+\section{Trama de una consulta de temperatura}
+
+OBD-II es el diagnóstico a bordo y establece cómo un escáner puede pedir datos o consultar fallas. El identificador permite reconocer el mensaje en el bus. El DLC de la captura indica ocho bytes de datos. En el contenido, \codigo{02} indica que ISO-TP lleva dos bytes útiles en una sola trama y \codigo{01 05} corresponde al pedido de temperatura actual~\cite{sae,iso-tp,fuentes}.
+
+\begin{lstlisting}
+Escaner  -> ECU      ID 0x7E0   02 01 05 00 00 00 00 00
+ECU      -> escaner  ID 0x7E8   03 41 05 43 00 00 00 00
+\end{lstlisting}
+
+La respuesta es del NTC real. El escáner tomó el dato \codigo{43} hexadecimal, que vale 67, le restó 40 y mostró 27~$^\circ$C. Calentamos el sensor con los dedos, repetimos la consulta y vimos 32~$^\circ$C. Así comprobamos que la respuesta seguía al sensor. Los demás servicios implementados están en el anexo~\ref{anexo:detalle}.

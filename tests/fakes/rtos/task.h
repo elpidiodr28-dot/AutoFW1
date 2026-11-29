@@ -9,6 +9,7 @@ TickType_t xTaskGetTickCount(void);
 UBaseType_t uxTaskGetStackHighWaterMark(TaskHandle_t task);
 void vTaskDelay(TickType_t delay);
 void vTaskDelayUntil(TickType_t *previous, TickType_t period);
+void vTaskSuspend(TaskHandle_t task);
 BaseType_t xTaskNotifyGive(TaskHandle_t task);
 uint32_t ulTaskNotifyTake(BaseType_t clear,TickType_t wait);
 #endif

@@ -1,5 +1,6 @@
 #include "port_can.h"
 #include "autonode_build.h"
+#if !AUTONODE_CAN_MCP2515
 #include "main.h"
 #include "FreeRTOS.h"
 #include "queue.h"
@@ -117,3 +118,4 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *handle)
     portYIELD_FROM_ISR(woken);
 }
 void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *handle) { if(handle==&hcan)stats.errors++; }
+#endif
