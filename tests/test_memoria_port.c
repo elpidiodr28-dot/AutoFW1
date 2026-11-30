@@ -16,8 +16,15 @@ static uint8_t *const region=(uint8_t*)(uintptr_t)0x0800F800U;
 HAL_StatusTypeDef HAL_FLASH_Unlock(void){if(fail_unlock)return HAL_ERROR;locked=false;return HAL_OK;}
 HAL_StatusTypeDef HAL_FLASH_Lock(void){locked=true;return HAL_OK;}
 HAL_StatusTypeDef HAL_FLASH_Program(uint32_t type,uint32_t address,uint64_t data)
-{assert(!locked && type==FLASH_TYPEPROGRAM_HALFWORD && address>=0x0800F800U && address<0x08010000U);
- if(fail_program)return HAL_ERROR;*(uint16_t*)(uintptr_t)address=corrupt_program?0U:(uint16_t)data;return HAL_OK;}
+{
+    assert(!locked && type == FLASH_TYPEPROGRAM_HALFWORD &&
+           address >= 0x0800F800U && address < 0x08010000U);
+    if (fail_program) {
+        return HAL_ERROR;
+    }
+    *(uint16_t *)(uintptr_t)address = corrupt_program ? 0U : (uint16_t)data;
+    return HAL_OK;
+}
 HAL_StatusTypeDef HAL_FLASHEx_Erase(FLASH_EraseInitTypeDef *init,uint32_t *error)
 {assert(!locked && init->TypeErase==FLASH_TYPEERASE_PAGES && init->PageAddress>=0x0800F800U && init->NbPages<=2U);
  *error=UINT32_MAX;if(fail_erase)return HAL_ERROR;memset((void*)(uintptr_t)init->PageAddress,0xFF,init->NbPages*1024U);return HAL_OK;}

@@ -193,7 +193,10 @@ static void reset_app(void)
     cycle_check = NULL;
     obd_flow = false;
     notifications=wall_offset=0U;last_cycle=UINT32_MAX;hold_worker=false;poll_every_tick=false;
-    if(!preserve_storage)mem_fake_reset();preserve_storage=false;
+    if (!preserve_storage) {
+        mem_fake_reset();
+    }
+    preserve_storage = false;
     can_fake_reset();
     app_init();
     assert(task_count == 7U);
