@@ -29,9 +29,6 @@ python tools/preparar_entrega.py
 
 El resultado queda en `entrega/`, una carpeta local ignorada por Git. No incluye documentos personales, informes, evidencias de banco, cachés ni compilaciones anteriores. Los resultados de los ensayos se consultan en la sección [Pruebas](Pruebas/README.md). La revisión y los hashes exactos del contenido quedan registrados dentro del ZIP.
 
-## Documentos locales
-
-`Documentos Ale/` contiene referencias, presentaciones y material personal. `docs/superpowers/` conserva notas internas de planificación. Ambas carpetas permanecen en la computadora de trabajo y están excluidas del seguimiento de Git; no se descargan al clonar este repositorio. Las citas a esos documentos se identifican como referencias locales. El registro OBD-II usado como evidencia se conserva públicamente en [docs/evidence/registro-obd2-mac.txt](docs/evidence/registro-obd2-mac.txt).
 
 ## Cómo leer los resultados
 
