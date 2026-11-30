@@ -1,0 +1,345 @@
+APÉNDICE B — REPRODUCCIÓN DEL BANCO DE PRUEBAS
+AutoNode FW / AutoFW1
+
+B.1. Objetivo y alcance
+
+Este apéndice permite compilar, cargar y probar el firmware en el banco de
+Blue Pill STM32F103C8T6 utilizado en el proyecto. El recorrido comprende el
+arranque de FreeRTOS, la lectura de temperatura, el control PWM, las consultas
+CAN, la persistencia de un DTC y la recuperación mediante watchdog.
+
+El banco utiliza un MCP2515 externo por SPI, con cristal de 8 MHz, y CAN clásico
+a 125 kbit/s. La referencia funcional de la entrega es el commit 90f41a7
+(«Version Final», 29/11/2026). Si se utiliza el ZIP de código de entrega,
+VERSION_ENTREGA.txt y MANIFIESTO_SHA256.txt identifican su contenido exacto.
+CAN FD y la adaptación a AutoNode HW quedan fuera de este procedimiento.
+
+Se emplean dos perfiles: uno con NTC y potenciómetro físicos para la demostración
+integrada, y otro con temperatura simulada para inducir sobretemperatura sin
+calentar el sensor. En ambos perfiles las RPM son simuladas.
+
+B.2. Elementos necesarios
+
+- PC con Windows, PowerShell y STM32CubeIDE con GNU Arm Embedded y soporte
+  STM32F1. El entorno de referencia utilizó STM32CubeIDE 1.19.0.
+- Proyecto AutoFW1 completo, con sus bibliotecas HAL, CMSIS y FreeRTOS incluidas.
+- Blue Pill STM32F103C8T6 y programador ST-Link con conexión SWD.
+- Dos módulos MCP2515 + TJA1050 con cristal de 8 MHz: uno para la Blue Pill
+  y otro para el ESP32 que actúa como escáner.
+- ESP32, Arduino IDE con soporte para esa placa y biblioteca mcp_can 1.5.1
+  de Cory Fowler, necesaria para codigoPlaca1/codigoPlaca1.ino.
+- Adaptador USB-UART con entrada compatible con lógica de 3,3 V, o el segundo
+  ESP32 configurado como puente UART del banco.
+- NTC de 10 kΩ, resistencia fija de 10 kΩ, potenciómetro, cables y alimentación.
+- Osciloscopio o analizador lógico si se desea verificar físicamente el PWM.
+
+El ST-Link permite programar y depurar. El registro de USART2 se observa por
+una conexión UART adicional. codigoPlaca2/codigoPlaca2.ino es una ECU ESP32
+simulada de apoyo; no es el programa del puente UART y no se necesita para
+probar la Blue Pill como ECU.
+
+B.3. Conexiones del banco
+
+Realizar las conexiones con las placas apagadas y mantener GND común.
+
+Blue Pill — ST-Link:
+  PA13 -> SWDIO
+  PA14 -> SWCLK
+  GND  -> GND
+  Alimentación de la Blue Pill: según la fuente y el ST-Link del montaje.
+  Para arrancar desde Flash, BOOT0=0 y BOOT1=0.
+
+Blue Pill — MCP2515 de la ECU, por SPI2:
+  PB12 -> CS
+  PB13 -> SCK
+  PB14 <- SO / MISO
+  PB15 -> SI / MOSI
+  INT queda sin conectar.
+
+ESP32 escáner — su MCP2515:
+  GPIO5  -> CS
+  GPIO18 -> SCK
+  GPIO19 <- SO / MISO
+  GPIO23 -> SI / MOSI
+
+Bus CAN:
+  CAN_H de un módulo -> CAN_H del otro.
+  CAN_L de un módulo -> CAN_L del otro.
+  GND común entre los nodos.
+  Los módulos del banco se alimentaron a 5 V. J1 habilita la terminación
+  de 120 Ω en cada extremo; con el bus apagado, la resistencia equivalente
+  esperada entre CAN_H y CAN_L es aproximadamente 60 Ω.
+
+Consultar el diagrama y las condiciones eléctricas del montaje antes de
+alimentarlo. La conexión SPI directa funcionó con los módulos específicos del
+banco; ese resultado no garantiza compatibilidad de niveles con otros módulos.
+Las variantes con adaptación de niveles y con salidas en drenador abierto se
+describen en Pruebas/procedimientos/PRUEBA_CAN_BLUEPILL_MCP2515.md. Los ELF de
+esas variantes pertenecen a la imagen independiente de banco; no deben
+confundirse con el firmware integrado que se compila en este apéndice.
+
+Entradas y PWM:
+  Divisor NTC: 3,3 V -> resistencia de 10 kΩ -> PA0 -> NTC de 10 kΩ -> GND.
+  Potenciómetro: extremos a 3,3 V y GND; cursor a PA1.
+  PA10 -> entrada del osciloscopio o analizador, con GND común.
+  PA10 es una salida lógica de PWM; esta prueba no requiere motor ni puente H.
+
+Registro UART:
+  PA2 (TX de USART2) -> RX del adaptador USB-UART.
+  GND -> GND del adaptador.
+  Configuración: 115200 baudios, 8 bits, sin paridad, 1 bit de parada (8N1).
+  No es necesario conectar PA3 para recibir los registros.
+  En el puente ESP32 del banco, PA2 se conectó a GPIO25, configurado como RX
+  de una UART a 115200 8N1 y reenviado al puerto USB. Si no se dispone de ese
+  programa de puente, utilizar el adaptador USB-UART indicado anteriormente.
+
+B.4. Importación y compilación
+
+1. Extraer el proyecto. La raíz debe contener .project, .cproject,
+   AutoFW1.ioc, STM32F103C8TX_FLASH.ld y las carpetas App, Core y tools.
+
+2. En STM32CubeIDE seleccionar File > Import > General > Existing Projects
+   into Workspace e importar AutoFW1 desde esa carpeta, sin copiarlo a otra
+   ubicación. No hace falta regenerar el proyecto desde el archivo .ioc.
+
+3. Abrir PowerShell en la raíz. Para el banco con entradas físicas ejecutar:
+
+   powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 -Target Mcp2515 -PhysicalInputs
+
+   El ejecutable generado es:
+   build/watchdog-can-sensores/AutoFW1.elf
+
+4. Para el perfil con temperatura simulada ejecutar:
+
+   powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 -Target Mcp2515
+
+   El ejecutable generado es:
+   build/watchdog-can/AutoFW1.elf
+
+Si CubeIDE está instalado fuera de C:/ST, agregar al comando:
+  -CubeIDE "C:/ruta/STM32CubeIDE"
+La ruta debe contener headless-build.bat. También puede definirse la variable
+de entorno STM32CUBEIDE_HOME con esa ubicación.
+
+El argumento -Target Hardware selecciona bxCAN y otro montaje. Para este banco
+se debe conservar -Target Mcp2515. Compilar antes de abrir la sesión de depuración;
+las configuraciones del banco no recompilan automáticamente al iniciar Debug.
+
+B.5. Carga y puesta en marcha
+
+1. Conectar el ST-Link. Para la configuración «ST-Link Negro» del proyecto,
+   iniciar OpenOCD desde una segunda consola en la raíz y dejarla abierta:
+
+   powershell -NoProfile -ExecutionPolicy Bypass -File tools/start-openocd.ps1
+
+   El script también acepta -CubeIDE. Para el «ST-Link Azul», seguir
+   docs/DEPURACION_STLINK.md y su configuración específica.
+
+2. En Run > Debug Configurations > GDB Hardware Debugging seleccionar:
+   - AutoFW1 BluePill GDB CAN Sensores, para entradas físicas.
+   - AutoFW1 BluePill GDB CAN Watchdog, para temperatura simulada.
+
+3. Revisar en Main el proyecto AutoFW1 y la ruta del ELF correspondiente.
+   En Debugger ajustar la ruta local de arm-none-eabi-gdb y conectar a
+   localhost:3333. Las rutas guardadas en los .launch pueden corresponder
+   a la computadora utilizada durante el desarrollo.
+
+4. En Startup habilitar Load image y Load symbols. Conservar la programación
+   por sectores: un borrado completo elimina el diario de persistencia.
+
+5. Iniciar Debug. Si el programa se detiene en main, pulsar F8 / Resume.
+   Evitar puntos de interrupción permanentes durante las mediciones.
+
+6. Abrir el monitor UART a 115200 8N1. Deben aparecer BOOT, WATCHDOG con
+   EVENT=ARMED, DATA periódicos y reportes HEALTH, CAN y PERSIST.
+
+En el perfil físico, BOOT debe identificar TEMP=NTC_PA0 y MOTOR=PA1_PA10.
+DATA debe mostrar TS=REAL y TV=1 para una lectura válida del NTC. Las RPM
+conservan RS=SIM. En el perfil simulado se esperan 85 °C y 1000 RPM iniciales.
+Si existe un DTC de un ensayo previo, puede recuperarse al arrancar; registrar
+el estado inicial de PERSIST antes de interpretar el resultado.
+
+B.6. Consulta de temperatura por CAN
+
+1. Abrir codigoPlaca1/codigoPlaca1.ino en Arduino IDE, seleccionar el modelo
+   de ESP32 y su puerto, compilar y cargar el programa del escáner.
+2. Abrir su monitor serie a 115200 baudios, con terminación de línea habilitada.
+3. Esperar «Escaner OBD-II listo» y enviar TEMP.
+4. Comprobar una solicitud con ID 0x7E0 y una respuesta con ID 0x7E8.
+   En el perfil simulado, los datos esperados son:
+
+   Solicitud: 02 01 05 00 00 00 00 00
+   Respuesta: 03 41 05 7D 00 00 00 00
+   Lectura:   85 °C
+
+En el perfil físico la temperatura corresponde al NTC. Calentarlo suavemente
+con los dedos, esperar nuevas muestras y repetir TEMP; comparar con DATA.
+El escáner expresa grados enteros y DATA utiliza décimas de grado.
+
+También están disponibles HELP, RPM y STATUS. RPM consulta el valor simulado
+de velocidad; STATUS solicita temperatura y RPM. Enviar una consulta por vez
+y esperar su finalización antes de continuar.
+
+El escáner entregado no incorpora comandos para leer o borrar DTC mediante
+los servicios 03 y 04. El recorrido siguiente utiliza el depurador y UART.
+
+B.7. Potenciómetro y salida PWM
+
+1. Utilizar el perfil físico y girar el potenciómetro. En DATA deben variar
+   POT y PWM_REQ. La orden se expresa de 0 a 1000: 500 representa 50 %.
+2. El PWM inicia deshabilitado. Para habilitarlo, reiniciar la sesión y,
+   en la parada inicial en main, ejecutar en la consola GDB:
+
+   set variable g_app_motor_enabled = 1
+   continue
+
+3. Comprobar MEN=1, MERR=0 y MOUTERR=0. El campo PWM debe seguir la orden.
+4. Medir PA10 con GND común. La frecuencia nominal es 20 kHz, con período
+   de 50 microsegundos. A mitad de recorrido se espera aproximadamente
+   50 % de ciclo útil. En 0 % la salida es baja y en 100 % es alta constante.
+
+Las variables del depurador y UART comprueban la orden de software; la forma
+de onda se verifica con el instrumento. Mientras el procesador está pausado,
+el temporizador mantiene el último PWM y no actualiza la orden al mover el
+potenciómetro. Al reiniciar, la habilitación vuelve a su estado inicial.
+
+B.8. DTC de sobretemperatura y persistencia
+
+Usar el perfil MCP2515 con temperatura simulada. Este ensayo modifica el DTC
+guardado en Flash, por lo que conviene registrar primero su estado inicial.
+
+1. En la pausa inicial de una sesión GDB ejecutar:
+
+   set variable g_app_simulated.temperatura_dc = 1050
+   set variable g_app_simulated.temperatura_valida = 1
+   continue
+
+2. Dejar ejecutar sin pausas durante varios segundos. La condición se confirma
+   tras 2000 ms continuos de muestras válidas por encima de 100 °C. Observar
+   el DTC P0217 y esperar un reporte PERSIST con READY=1, STATUS=0 y STORED=1.
+   Comparar SEQ con el estado inicial para comprobar la escritura.
+
+3. Apagar y encender la Blue Pill, retirando todas sus fuentes de alimentación
+   y evitando que las conexiones auxiliares la mantengan alimentada. No borrar
+   ni volver a programar la Flash durante esta comprobación. En el arranque,
+   PERSIST debe recuperar STORED=1 y la secuencia guardada. La temperatura
+   simulada vuelve al valor inicial de 85 °C.
+
+4. Con la temperatura normal, solicitar el borrado. Si se perdió la conexión
+   GDB al apagar, reconectar la sesión con Load image desactivado y los símbolos
+   del mismo ELF. En una pausa breve ejecutar:
+
+   set variable g_app_dtc_clear_requested = 1
+   continue
+
+5. Esperar que el firmware procese la solicitud y que PERSIST publique una
+   nueva secuencia con STORED=0 y STATUS=0. Apagar y encender nuevamente,
+   sin reprogramar, y comprobar que el estado recuperado conserva STORED=0.
+
+Se pueden observar en Expressions g_app_dtc.status.active,
+g_app_dtc.status.stored y g_app_dtc.clear_processed. No llamar funciones
+FreeRTOS desde GDB con el planificador detenido. Las pausas sirven para editar
+los controles, pero no permiten medir el tiempo de confirmación del DTC.
+
+B.9. Recuperación mediante watchdog
+
+Puede utilizarse cualquiera de los dos perfiles MCP2515. Primero verificar
+el arranque, varias muestras DATA y una consulta TEMP correcta.
+
+1. Reiniciar la sesión GDB y quitar puntos de interrupción permanentes.
+   En la pausa inicial, antes de que arranquen las tareas, ejecutar:
+
+   tbreak app_watchdog_task
+   continue
+
+2. Cuando se alcance el punto temporal, ejecutar:
+
+   set variable g_app_watchdog_test_stall = 1
+   continue
+
+3. La tarea de señales consume ese control y se suspende. Guardar por UART
+   la siguiente secuencia de eventos; las marcas temporales varían:
+
+   WATCHDOG ... EVENT=INJECTED MISSING=0x01
+   WATCHDOG ... EVENT=STALLED MISSING=0x01
+   BOOT ... RESET=IWDG
+   WATCHDOG ... EVENT=ARMED MISSING=0x00
+   DATA N=1 ...
+
+4. Enviar TEMP después del nuevo arranque. La recuperación debe incluir
+   una nueva respuesta CAN válida. En el perfil físico, comprobar además
+   que reaparece una muestra válida del NTC.
+
+Para medir el intervalo total con el mismo reloj de la PC, cerrar ambos
+monitores serie y ejecutar el registrador antes de inducir la falla:
+
+   powershell -NoProfile -ExecutionPolicy Bypass -File tools/check-watchdog-can.ps1 -BridgePort COM5 -ScannerPort COM6 -Cycles 5
+
+Reemplazar COM5 por el puerto que recibe la UART de la Blue Pill y COM6 por el
+del ESP32 escáner. El adaptador USB-UART puede ocupar el lugar del puente.
+Esperar LISTO, inducir una falla y esperar RESULTADO antes de repetir el ciclo.
+El archivo queda en build/watchdog-can/r7-*.log, también al usar el perfil físico.
+Para una demostración de un solo ciclo, utilizar -Cycles 1.
+
+El registrador comprueba la inyección, el arranque con RESET=IWDG y una respuesta
+TEMP a una consulta enviada después de ese arranque. El criterio es recuperar
+la respuesta dentro de 5000 ms. Las marcas son de recepción en la PC.
+El contador MS del firmware vuelve a comenzar tras el reinicio; no debe restarse
+una marca anterior al reinicio de otra posterior para medir el intervalo total.
+
+B.10. Comprobaciones sin placas
+
+Las pruebas de escritorio permiten revisar la lógica con dobles de periféricos
+y RTOS. En Windows, instalar las herramientas de compilación C de Visual Studio
+y ejecutar desde la raíz:
+
+   powershell -NoProfile -ExecutionPolicy Bypass -File tests/run.ps1
+
+El script busca Visual Studio 2022 Community. Si la instalación difiere, agregar:
+   -VcVars "C:/ruta/VC/Auxiliary/Build/vcvars64.bat"
+
+Para las pruebas Python, con Python 3 instalado:
+   python -m unittest discover -s tests -p "test_*.py"
+
+Existe además tests/run.sh para un entorno con shell y GCC. Estos resultados
+verifican software de escritorio; el cableado, las señales eléctricas y la
+recuperación física se comprueban con el banco de las secciones anteriores.
+
+B.11. Resolución de problemas y registro de resultados
+
+- No aparece el ELF: revisar la salida de compilación, la ruta de CubeIDE y el
+  perfil seleccionado. Los ejecutables se generan localmente y no se presuponen
+  incluidos en el ZIP.
+- Debug no conecta: revisar alimentación, BOOT0/BOOT1, SWDIO, SWCLK, GND,
+  configuración de ST-Link y rutas de GDB. Mantener una sola instancia de
+  OpenOCD en el puerto 3333. Consultar DEBUG_BLUEPILL.md.
+- UART no muestra datos: comprobar el puerto, 115200 8N1, PA2 hacia RX y GND
+  común. Cerrar el monitor antes de abrir el mismo puerto con el registrador.
+- CAN muestra error de transmisión o timeout: revisar alimentación de ambos
+  módulos, SPI, CAN_H/CAN_L, terminaciones, cristal de 8 MHz y 125 kbit/s.
+  Confirmar que la Blue Pill carga el ELF MCP2515 integrado.
+- NTC inválido: revisar el divisor de PA0 y que se cargó -PhysicalInputs.
+- PWM permanece en cero: revisar MEN y la habilitación g_app_motor_enabled.
+- No se conserva el DTC: esperar la confirmación PERSIST antes del corte y
+  comprobar que no se hizo un borrado completo ni se alteró el linker.
+- Una pausa de depuración provoca un comportamiento inesperado: reiniciar
+  la sesión y repetir con el punto temporal del procedimiento de watchdog.
+
+Por cada ensayo guardar: revisión del código o identificación del ZIP, perfil,
+ELF, montaje, puertos serie, acción aplicada, resultado esperado, resultado
+obtenido y registro UART/CAN. Identificar cualquier captura nueva con fecha.
+Las secuencias descritas aquí son resultados esperados para la reproducción;
+los resultados históricos se consultan en CHECKLIST_ENTREGA.md y Pruebas/.
+
+Referencias internas:
+  README.md y LEEME_ENTREGA.txt: preparación y compilación.
+  DEBUG_BLUEPILL.md y docs/DEPURACION_STLINK.md: programación y depuración.
+  Pruebas/procedimientos/PRUEBAS_PWM_POT.md: entradas físicas y PWM.
+  Pruebas/procedimientos/PRUEBAS_WATCHDOG.md: inyección y recuperación.
+  CHECKLIST_ENTREGA.md: ciclo físico de DTC/Flash y alcance de los ensayos.
+  Pruebas/evidencias/2026-11-28-diagrama-can-montaje-verificado.png: montaje CAN.
+  Pruebas/evidencias/2026-11-28-evidencia-dtc-persistencia.pdf: ensayo Flash.
+
+Si se usa el ZIP de código de entrega, los documentos y las evidencias se
+consultan por separado en el repositorio del proyecto:
+  https://github.com/elpidiodr28-dot/AutoFW1/tree/main/Pruebas
