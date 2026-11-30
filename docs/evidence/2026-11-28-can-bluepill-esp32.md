@@ -51,7 +51,7 @@ La captura demuestra intercambio físico en ambos sentidos con la Blue Pill, CAN
 
 ### Decisión de alcance sobre CAN FD
 
-El anteproyecto preveía usar CAN clásico en la placa de pruebas y CAN FD en la placa de AutoNode HW. CAN FD aparece en el alcance esencial y tiene una prueba de aceptación propia como parte de R3. Durante el curso ajustamos el alcance de la entrega y priorizamos completar un intercambio CAN clásico entre la Blue Pill y el ESP32. [Anteproyecto, §§1.5 y 3.2 y cuadro de aceptación de §5.2](../../Documentos%20Ale/Anteproyecto.pdf).
+El anteproyecto preveía usar CAN clásico en la placa de pruebas y CAN FD en la placa de AutoNode HW. CAN FD aparece en el alcance esencial y tiene una prueba de aceptación propia como parte de R3. Durante el curso ajustamos el alcance de la entrega y priorizamos completar un intercambio CAN clásico entre la Blue Pill y el ESP32. Anteproyecto, §§1.5 y 3.2 y cuadro de aceptación de §5.2 (referencia local: `Documentos Ale/Anteproyecto.pdf`).
 
 La puesta a punto de CAN clásico llevó más tiempo del previsto. La Blue Pill STM32F103C8T6, que usamos como banco durante el desarrollo, solo admite CAN clásico con su controlador interno. Recién tuvimos acceso a la placa de AutoNode HW en las últimas semanas del curso. Con el tiempo restante priorizamos documentar y validar el montaje disponible. La implementación y la validación de CAN FD quedaron fuera de esta entrega.
 

@@ -1,8 +1,7 @@
 # DTC de sobretemperatura: primer incremento
 
 Implementación del 12/11/2026 para la Blue Pill actual. Referencia: anteproyecto,
-§§2.3, 3.3 y criterio R5. El diseño aprobado está en
-[docs/superpowers/specs/2026-11-12-dtc-sobretemperatura-design.md](docs/superpowers/specs/2026-11-12-dtc-sobretemperatura-design.md).
+§§2.3, 3.3 y criterio R5. El diseño original se conserva como nota local de desarrollo.
 
 Se implementan detección, estado y borrado **en RAM**. El DTC se pierde al
 reiniciar. El incremento siguiente del mismo día agrega P0217 y consulta/borrado

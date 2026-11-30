@@ -1,7 +1,7 @@
 # CAN clásico y OBD-II en loopback
 
 Incremento aprobado e implementado el 12/11/2026 sobre Blue Pill STM32F103C8T6.
-Ver [diseño](docs/superpowers/specs/2026-11-12-can-obd-design.md) y
+El diseño original se conserva como nota local de desarrollo. Ver los
 [resultados de software](docs/evidence/2026-11-12-can-obd.md).
 Esta guía documenta el ensayo previsto en loopback bxCAN. Para los resultados posteriores sobre el bus físico con MCP2515, ver [la prueba final](CHECKLIST_ENTREGA.md#prueba-final-de-banco-en-blue-pill) y [el alcance OBD-II por tipo de evidencia](docs/INSUMOS_INFORME_FINAL.md#obd-ii-en-autonode-fw).
 

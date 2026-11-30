@@ -1,6 +1,6 @@
 # Insumos para el informe final de AutoNode FW
 
-Revisión del 28/11/2026. El banco de cierre fue una Blue Pill STM32F103C8T6 con dos ESP32, una como escáner CAN y otra como puente UART. En el firmware integrado se comprobó la lectura real del NTC por CAN, la orden de PWM desde el potenciómetro y la recuperación de CAN tras un reinicio por watchdog. La prueba de retención y borrado del DTC en Flash se hizo en una pasada aparte. La integración con la placa AutoNode HW queda para el lunes. [Checklist y capturas transcritas](../CHECKLIST_ENTREGA.md#prueba-final-de-banco-en-blue-pill) · [Anteproyecto](../Documentos%20Ale/Anteproyecto.pdf).
+Revisión del 28/11/2026. El banco de cierre fue una Blue Pill STM32F103C8T6 con dos ESP32, una como escáner CAN y otra como puente UART. En el firmware integrado se comprobó la lectura real del NTC por CAN, la orden de PWM desde el potenciómetro y la recuperación de CAN tras un reinicio por watchdog. La prueba de retención y borrado del DTC en Flash se hizo en una pasada aparte. La integración con la placa AutoNode HW queda para el lunes. [Checklist y capturas transcritas](../CHECKLIST_ENTREGA.md#prueba-final-de-banco-en-blue-pill) · Anteproyecto (referencia local: `Documentos Ale/Anteproyecto.pdf`).
 
 ## Anteproyecto y estado de entrega
 
@@ -23,7 +23,7 @@ La sección 5.1 pide ocho entregables. El repositorio reúne el código fuente y
 
 ### Cambio de alcance de CAN FD
 
-En §2.2 del anteproyecto se describe el recorrido OBD-II sobre CAN clásico y un ensayo FD separado. En §§3.2–3.4, CAN FD aparece en el alcance esencial y también como transporte del diagnóstico. R3 pide una campaña propia para FD. El informe debe conservar estas referencias y explicar la decisión de la entrega. La puesta a punto de CAN clásico tomó más tiempo de lo previsto, la Blue Pill trabaja con CAN clásico y la placa de AutoNode HW estuvo disponible recién en las últimas semanas. Se priorizó validar el recorrido clásico y se dejó CAN FD como extensión. ISO-TP Multi-Frame, parámetros adicionales y Freeze Frame sí aparecen como funcionalidades no comprometidas en §3.5. [Anteproyecto](../Documentos%20Ale/Anteproyecto.pdf) · [Decisión de alcance](evidence/2026-11-28-can-bluepill-esp32.md#decisión-de-alcance-sobre-can-fd).
+En §2.2 del anteproyecto se describe el recorrido OBD-II sobre CAN clásico y un ensayo FD separado. En §§3.2–3.4, CAN FD aparece en el alcance esencial y también como transporte del diagnóstico. R3 pide una campaña propia para FD. El informe debe conservar estas referencias y explicar la decisión de la entrega. La puesta a punto de CAN clásico tomó más tiempo de lo previsto, la Blue Pill trabaja con CAN clásico y la placa de AutoNode HW estuvo disponible recién en las últimas semanas. Se priorizó validar el recorrido clásico y se dejó CAN FD como extensión. ISO-TP Multi-Frame, parámetros adicionales y Freeze Frame sí aparecen como funcionalidades no comprometidas en §3.5. Anteproyecto (referencia local: `Documentos Ale/Anteproyecto.pdf`) · [Decisión de alcance](evidence/2026-11-28-can-bluepill-esp32.md#decisión-de-alcance-sobre-can-fd).
 
 ## OBD-II en AutoNode FW
 
@@ -52,7 +52,7 @@ Blue Pill → ESP32   0x7E8  03 41 05 43 00 00 00 00
 
 ### Pruebas del compañero
 
-El [registro entregado por el compañero](../Documentos%20Ale/pruebas_obd2_autonode%20%281%29.txt) distingue la evidencia histórica del 12/11 de los ensayos posteriores en Mac. El 20/11 ejecutó 100 secuencias con cuatro vectores por secuencia, por un total de 400 comparaciones de respuestas en software. El bucle de `tests/test_obd.c` incluye mapa de PIDs, temperatura, RPM y lectura sin DTC. La lectura con P0217 y el borrado se verificaron en casos adicionales.
+El [registro entregado por el compañero](evidence/registro-obd2-mac.txt) distingue la evidencia histórica del 12/11 de los ensayos posteriores en Mac. El 20/11 ejecutó 100 secuencias con cuatro vectores por secuencia, por un total de 400 comparaciones de respuestas en software. El bucle de `tests/test_obd.c` incluye mapa de PIDs, temperatura, RPM y lectura sin DTC. La lectura con P0217 y el borrado se verificaron en casos adicionales.
 
 El ensayo de borrado falló al principio porque el programa de prueba atendía comunicaciones cada 100 ms y la respuesta llegaba al plazo límite. Tras ajustar esa frecuencia, el compañero reportó que pasaron `test_obd` y `test_app_dtc`. El segundo comprobó, con CAN y Flash simulados, la lectura de P0217, el borrado confirmado con `44` y la ausencia del código tras un reinicio simulado. El registro del programador acredita una carga en Blue Pill, y el parpadeo se reportó por separado. En esa sesión no quedó una captura de un escáner externo.
 
@@ -77,7 +77,7 @@ Las prioridades son relativas a Idle, nivel 0. Los valores de las seis tareas pr
 | LED de actividad | +1 | Cada 500 ms cambia de estado. | Indicador visual que comparte el nivel de las tareas auxiliares. |
 | `defaultTask` | +3 | Bucle con `osDelay(1)`. | Hilo generado por CubeIDE. Su prioridad es la asignación de `osPriorityNormal` de la capa CMSIS y carece de trabajo de aplicación. |
 
-[Creación de tareas](../App/Src/app.c#L551) · [Hilo generado](../Core/Src/main.c#L118) · [Conversión de prioridades CMSIS](../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.c#L103) · [Anteproyecto, §2.3](../Documentos%20Ale/Anteproyecto.pdf).
+[Creación de tareas](../App/Src/app.c#L551) · [Hilo generado](../Core/Src/main.c#L118) · [Conversión de prioridades CMSIS](../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.c#L103) · Anteproyecto, §2.3 (referencia local: `Documentos Ale/Anteproyecto.pdf`).
 
 ### Colas, notificaciones y acceso a recursos
 
@@ -100,7 +100,7 @@ En el diseño actual alcanzó con asignar cada periférico a una tarea, pasar lo
 
 - [Glosario UART](../PRUEBAS_UART_SENALES.md#referencia-uart-para-el-informe-final) para explicar cada tipo de línea y elegir los campos del cuerpo y del anexo.
 - [Propuesta de motor DC de 9 V y medición de RPM](../PRUEBAS_PWM_POT.md#motor-y-puente-h-siguiente-etapa) como trabajo futuro.
-- La sección 4.3 del anteproyecto contiene los roles previstos. En el informe conviene completar qué hizo efectivamente cada integrante y qué se trabajó en conjunto, a partir de sus registros y la confirmación del equipo. [Anteproyecto, pp. 15–16](../Documentos%20Ale/Anteproyecto.pdf).
+- La sección 4.3 del anteproyecto contiene los roles previstos. En el informe conviene completar qué hizo efectivamente cada integrante y qué se trabajó en conjunto, a partir de sus registros y la confirmación del equipo. Anteproyecto, pp. 15–16 (referencia local: `Documentos Ale/Anteproyecto.pdf`).
 - Para AutoNode HW, guardar modelo de MCU, pines, versión del firmware, arranque UART y primera consulta CAN si el bus queda operativo. Las fotos de PWM de PA10 y las de CAN documentan señales distintas. [Checklist de integración](../CHECKLIST_ENTREGA.md#cierre-hasta-la-entrega).
 
 ### Orden de redacción y evidencias
@@ -111,7 +111,7 @@ En el diseño actual alcanzó con asignar cada periférico a una tarea, pasar lo
 | Arquitectura y decisiones | Cómo se reparten las tareas en FreeRTOS, quién accede a cada periférico y cómo circula una consulta. | Usar el cuadro de prioridades y el ejemplo de `TEMP` de este documento. Referir al glosario para las demás líneas UART. |
 | Proceso de integración | Primero arranque y depuración por ST-Link con lectura UART a través del puente ESP32, después CAN entre ESP32, luego la imagen CAN de banco en Blue Pill y, por último, el MCP2515 con AutoFW1 completo. | Usar el [anexo CAN](evidence/2026-11-28-can-bluepill-esp32.pdf) para el banco inicial. Explicar el ajuste del sondeo SPI al detectar registros UART truncados en el firmware integrado. [Registro del ajuste](../PRUEBAS_WATCHDOG.md#ensayo-integrado-con-dos-esp32). |
 | Resultados de banco | Demostrar el cambio de 27 a 32 °C por CAN, el PWM dirigido por el pote y el reinicio con recuperación de la consulta. | Una trama `TEMP`, dos o tres muestras UART del pote y la tabla de cinco ciclos. La pasada final con NTC tardó 1,414 s. [Prueba final](../CHECKLIST_ENTREGA.md#prueba-final-de-banco-en-blue-pill) · [Cinco ciclos del watchdog](../PRUEBAS_WATCHDOG.md#resultado-r7-en-blue-pill-del-28112026). |
-| Diagnóstico y persistencia | Mostrar cómo se confirma P0217, se conserva en Flash y se borra. | Usar el [anexo de DTC y Flash](evidence/2026-11-28-evidencia-dtc-persistencia.pdf) para el ensayo físico, y el [registro del compañero](../Documentos%20Ale/pruebas_obd2_autonode%20%281%29.txt) para la lectura y el borrado con CAN y Flash simulados. |
+| Diagnóstico y persistencia | Mostrar cómo se confirma P0217, se conserva en Flash y se borra. | Usar el [anexo de DTC y Flash](evidence/2026-11-28-evidencia-dtc-persistencia.pdf) para el ensayo físico, y el [registro del compañero](evidence/registro-obd2-mac.txt) para la lectura y el borrado con CAN y Flash simulados. |
 | Cambios de alcance y cierre | Explicar la decisión sobre CAN FD, los criterios abiertos y qué se comprobó en AutoNode HW. | Usar el cuadro R1–R10 de este documento. Añadir al cerrar la integración la versión cargada, el arranque UART y la captura CAN que se obtenga. |
 
 En el cuerpo del informe alcanza con una captura o un extracto representativo por resultado. Dejar las transcripciones largas, los diagramas de cableado y las capturas adicionales en los anexos. La foto provisional de PA10 acompaña al PWM. La página 3 del anexo CAN queda reservada para una captura de ese bus.

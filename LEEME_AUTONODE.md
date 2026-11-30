@@ -1,5 +1,7 @@
 # AutoNode FW - base de drivers
 
+> Documento histórico de las primeras etapas. Para la organización actual, consultar [README.md](README.md); para el alcance de cierre, [Pruebas](Pruebas/README.md) y [CHECKLIST_ENTREGA.md](CHECKLIST_ENTREGA.md). Las notas de pendientes que siguen corresponden a sus fechas originales.
+
 Estado revisado y próximo trabajo: [plan modular respecto del anteproyecto](docs/PLAN_MODULAR_ANTEPROYECTO.md). Incluye un módulo por charla, pruebas, diagramas y evidencia de cierre. El código actual ya incluye persistencia en Flash; las notas históricas siguientes sobre DTC solo en RAM, memoria pendiente y tamaños de heap/tareas corresponden a la etapa anterior. El nuevo incremento requiere completar su validación.
 
 Informe de avance al 12/11/2026: [implementacion actual y trazabilidad con el anteproyecto](docs/INFORME_AVANCE_ANTEPROYECTO.md). Incluye arquitectura, funciones incorporadas, evidencia disponible y pendientes para R1-R10.

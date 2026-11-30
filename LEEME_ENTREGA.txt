@@ -1,0 +1,84 @@
+AUTONODE FW - CÓDIGO FUENTE DE ENTREGA
+
+1. CONTENIDO Y ALCANCE
+Firmware de banco para Blue Pill STM32F103C8T6 con FreeRTOS. La referencia
+funcional es 90f41a7, Version Final del 29/11/2026. La revisión exacta del
+paquete y los hashes están en VERSION_ENTREGA.txt y MANIFIESTO_SHA256.txt.
+La plataforma entregada utiliza CAN clásico; CAN FD y la adaptación a la
+placa AutoNode HW quedan fuera del banco validado en esta entrega.
+
+App/: tareas y lógica de aplicación, OBD-II, DTC y persistencia.
+Core/: arranque, configuración STM32 y FreeRTOS.
+Drivers/: drivers propios, HAL STM32 y CMSIS.
+Middlewares/: FreeRTOS y CMSIS-RTOS.
+codigoPlaca1/: escáner ESP32 por CAN, controlado desde el monitor serie.
+codigoPlaca2/: nodo ESP32 de apoyo con valores simulados.
+tests/: pruebas automáticas y dobles de periféricos.
+tools/: compilación, depuración OpenOCD y comprobaciones de banco.
+
+2. REQUISITOS
+- STM32CubeIDE con GNU Arm Embedded y soporte para STM32F1.
+  El entorno local usado para preparar el paquete tiene CubeIDE 1.19.0.
+- Windows PowerShell para los scripts .ps1.
+- ST-Link y OpenOCD o las herramientas de programación de STM32 para la placa.
+- Arduino IDE con soporte ESP32 y biblioteca mcp_can 1.5.1 de Cory Fowler
+  para los sketches auxiliares (incluyen SPI.h y mcp_can.h).
+- Pruebas de escritorio: Visual Studio con compilador C y Python 3 en Windows;
+  alternativamente, consultar tests/run.sh para un entorno con shell y GCC.
+Las herramientas externas no se incluyen en el ZIP. FreeRTOS, HAL y CMSIS sí
+están incluidos; conservar sus avisos de licencia y archivos originales.
+
+3. ABRIR EL PROYECTO
+Extraer el ZIP completo. En STM32CubeIDE usar File > Import > General >
+Existing Projects into Workspace y seleccionar la carpeta AutoFW1 extraída.
+Mantener juntos .project, .cproject, .settings/, AutoFW1.ioc y el linker
+STM32F103C8TX_FLASH.ld. La persistencia reserva páginas de Flash en el linker.
+
+4. COMPILAR LOS PERFILES
+Desde PowerShell, ubicado en la raíz del proyecto extraído:
+
+Perfil Hardware (bxCAN):
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 -Target Hardware
+Salida: Debug/AutoFW1.elf
+
+Banco integrado con MCP2515 y señales simuladas:
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 -Target Mcp2515
+Salida: build/watchdog-can/AutoFW1.elf
+
+Banco integrado con MCP2515, NTC y potenciómetro físicos:
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 -Target Mcp2515 -PhysicalInputs
+Salida: build/watchdog-can-sensores/AutoFW1.elf
+
+Si CubeIDE está instalado en otra ruta, indicar -CubeIDE con la carpeta que
+contiene headless-build.bat, o definir STM32CUBEIDE_HOME.
+No confundir el perfil Hardware por defecto con el banco MCP2515 de cierre.
+Los valores por defecto del código mantienen temperatura simulada y PWM
+por potenciómetro deshabilitado; -PhysicalInputs selecciona las entradas reales.
+
+Las configuraciones .launch son referencias del banco. Algunas apuntan a ELF
+generados en build/ o a herramientas de una instalación local. Compilar primero
+y revisar sus rutas antes de depurar en otra computadora.
+
+5. BANCO Y PRUEBAS
+El banco MCP2515 usa SPI2: PB12 CS, PB13 SCK, PB14 MISO y PB15 MOSI.
+El módulo del banco tiene cristal de 8 MHz y usa CAN clásico a 125 kbit/s.
+Registro UART: USART2, PA2 TX / PA3 RX, 115200 baudios, 8N1.
+Perfil con entradas físicas: PA0 NTC, PA1 potenciómetro, PA10 salida PWM.
+Consultar los diagramas y condiciones eléctricas antes de conectar las placas.
+
+Pruebas automáticas Windows:
+powershell -NoProfile -ExecutionPolicy Bypass -File tests/run.ps1
+El script acepta -VcVars para indicar la ruta local de vcvars64.bat.
+Las pruebas de escritorio usan dobles de hardware; no validan por sí solas
+los periféricos, el montaje eléctrico ni el comportamiento temporal en placa.
+
+Procedimientos, diagramas, resultados y pendientes:
+https://github.com/elpidiodr28-dot/AutoFW1/tree/main/Pruebas
+Código de referencia funcional:
+https://github.com/elpidiodr28-dot/AutoFW1/tree/90f41a7fce09e1bcc20d13d24e41e387308cc051
+
+6. VERIFICACIÓN DEL PAQUETE
+MANIFIESTO_SHA256.txt lista el hash SHA-256 y la ruta relativa de cada archivo
+del paquete, excepto el propio manifiesto. VERSION_ENTREGA.txt registra si
+la selección empaquetada tenía diferencias locales respecto del commit base.
+El ZIP se genera sin compilaciones anteriores ni documentos personales.

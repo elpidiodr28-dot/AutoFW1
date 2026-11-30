@@ -1,0 +1,56 @@
+AUTONODE FW - GUÍA DEL REPOSITORIO
+Organización para la entrega: 30/11/2026
+Código fuente de referencia: 90f41a7 (Version Final, 29/11/2026).
+
+1. CÓDIGO FUENTE
+App/ contiene la aplicación, las tareas, las señales, el diagnóstico OBD-II,
+los DTC y la persistencia.
+Core/ contiene el arranque STM32, la configuración de periféricos y FreeRTOS.
+Drivers/ contiene los drivers del proyecto y las bibliotecas STM32/CMSIS.
+Middlewares/ contiene FreeRTOS y su adaptación CMSIS-RTOS.
+codigoPlaca1/ contiene el escáner ESP32 del banco CAN.
+codigoPlaca2/ contiene el nodo ESP32 con valores simulados de apoyo al banco.
+
+El proyecto STM32CubeIDE está en la raíz: .project, .cproject, .settings/,
+AutoFW1.ioc y STM32F103C8TX_FLASH.ld. Mantener sus nombres y ubicaciones.
+Los archivos .launch y tools/ contienen configuraciones y herramientas.
+
+2. SECCIÓN PRUEBAS
+Pruebas/README.md es el índice que se muestra en GitHub. Reúne enlaces a:
+- tests/: pruebas automáticas, ejecutores y dobles de periféricos.
+- PRUEBAS_*.md: procedimientos y resultados por función.
+- docs/evidence/: registros, diagramas, capturas y anexos de banco.
+- CHECKLIST_ENTREGA.md: alcance, cumplimiento y pendientes del cierre.
+
+Las rutas existentes se conservan para no alterar scripts ni referencias.
+Los registros históricos deben leerse con su fecha, perfil y montaje.
+Un resultado de software no equivale a una validación física del periférico.
+
+3. DOCUMENTACIÓN
+README.md es la portada de GitHub y enlaza las partes del proyecto.
+LEEME_ENTREGA.txt explica los requisitos, los perfiles y la compilación.
+docs/ conserva las guías técnicas y las fuentes del informe en informe-overleaf/.
+LEEME_AUTONODE.md conserva la descripción histórica de las primeras etapas.
+Para conocer el cierre, usar Pruebas/README.md y CHECKLIST_ENTREGA.md.
+
+4. ZIP PARA EL PROFESOR
+Desde la raíz, ejecutar: python tools/preparar_entrega.py
+Requiere Python 3 y Git. El archivo se genera en entrega/.
+Incluye fuentes, dependencias incluidas en el proyecto, configuración CubeIDE,
+herramientas, pruebas automáticas y LEEME_ENTREGA.txt.
+Dentro del ZIP, VERSION_ENTREGA.txt identifica la revisión y MANIFIESTO_SHA256.txt
+permite verificar el contenido exacto. Extraerlo antes de importar en CubeIDE.
+El ZIP no incluye .git, documentos personales, informes, evidencias de banco
+ni archivos generados por compilaciones previas. Las evidencias están en GitHub.
+
+5. ARCHIVOS QUE QUEDAN SOLO EN ESTA COMPUTADORA
+Documentos Ale/: referencias, presentaciones, borradores y material personal.
+docs/superpowers/: notas internas de planificación del desarrollo.
+entrega/: ZIP y resumen generados para la entrega.
+Debug/, build/, Wokwi/ y otras salidas: archivos generados por herramientas.
+
+Estas exclusiones están en .gitignore. Los documentos locales se conservan
+y pueden consultarse desde esta carpeta, pero no se descargan al clonar Git.
+Los archivos ya publicados pueden seguir presentes en commits anteriores.
+El registro OBD-II relevante para las pruebas tiene una copia pública en
+docs/evidence/registro-obd2-mac.txt, independiente de la carpeta personal.

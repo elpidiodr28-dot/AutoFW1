@@ -6,7 +6,7 @@ Revisión: 12/11/2026. Base de código: `e3bd00b`.
 
 **Ya existe una base de firmware considerable. El trabajo restante combina validación física de lo implementado, cierre de persistencia, desarrollo de supervisión/watchdog y traslado a AutoNode HW con CAN FD.** No corresponde empezar todos los módulos de cero, ni considerar terminados los que tienen pruebas de escritorio solamente.
 
-Fuente de requisitos: [Anteproyecto](../Documentos%20Ale/Anteproyecto.pdf), especialmente §§1.5, 2, 3, 5.2 y 6. Las páginas impresas 17–18 contienen R1–R10 (páginas 18–19 del archivo PDF).
+Fuente de requisitos: Anteproyecto (referencia local: `Documentos Ale/Anteproyecto.pdf`), especialmente §§1.5, 2, 3, 5.2 y 6. Las páginas impresas 17–18 contienen R1–R10 (páginas 18–19 del archivo PDF).
 
 Convenciones:
 

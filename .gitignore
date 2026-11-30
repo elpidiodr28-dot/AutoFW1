@@ -23,8 +23,16 @@
 .DS_Store
 Thumbs.db
 
-# Local reference archive; exceeds GitHub's file size limit.
-/Documentos Ale/Obligatorio-1-Embebidos.zip
+# Personal documents and internal working notes (kept on this computer)
+/Documentos Ale/
+/docs/superpowers/
+
+# Delivery archives are generated locally, not versioned
+/entrega/
+
+# Python generated files
+__pycache__/
+*.py[cod]
 
 # Local PDF processing tools
 /tmp/pdf-tools/
