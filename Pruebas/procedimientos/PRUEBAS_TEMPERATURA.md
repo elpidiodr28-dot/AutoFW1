@@ -67,7 +67,7 @@ se vuelve a intentar en el ciclo siguiente.
 
 Compilar **Debug** en STM32CubeIDE y cargar `Debug/AutoFW1.elf` mediante ST-Link.
 Abrir USART2: PA2 TX hacia RX del adaptador de 3,3 V o Raspberry, GND comun,
-**115200 8N1**. Ver `PRUEBAS_UART_SENALES.md` para la conexion UART.
+**115200 8N1**. Ver `Pruebas/procedimientos/PRUEBAS_UART_SENALES.md` para la conexion UART.
 
 Ejemplo teorico a 25 C, no una captura de placa:
 
@@ -148,7 +148,7 @@ python tests/test_capture.py
 
 Las pruebas de host usan un doble del port ADC: conversion, ambas orientaciones,
 promedio, limites, error, timeout y recuperacion. No prueban el periferico real.
-Resultados en `docs/evidence/2026-10-29-temperatura.md`. Ensayos fisicos pendientes.
+Resultados en `Pruebas/evidencias/2026-10-29-temperatura.md`. Ensayos fisicos pendientes.
 
 Conservar fecha, version, conexion, parametros, referencia, esperado, obtenido,
 captura y conclusion. Los 60 s iniciales no sustituyen R8 (10 minutos con carga)

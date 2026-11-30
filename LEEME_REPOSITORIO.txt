@@ -18,11 +18,12 @@ Los archivos .launch y tools/ contienen configuraciones y herramientas.
 2. SECCIÓN PRUEBAS
 Pruebas/README.md es el índice que se muestra en GitHub. Reúne enlaces a:
 - tests/: pruebas automáticas, ejecutores y dobles de periféricos.
-- PRUEBAS_*.md: procedimientos y resultados por función.
-- docs/evidence/: registros, diagramas, capturas y anexos de banco.
+- Pruebas/procedimientos/: guías PRUEBAS_*.md y banco MCP2515.
+- Pruebas/evidencias/: registros, diagramas, capturas y anexos de banco.
 - CHECKLIST_ENTREGA.md: alcance, cumplimiento y pendientes del cierre.
 
-Las rutas existentes se conservan para no alterar scripts ni referencias.
+Las pruebas automáticas conservan tests/ para mantener sus ejecutores.
+Los documentos de pruebas se agrupan físicamente dentro de Pruebas/.
 Los registros históricos deben leerse con su fecha, perfil y montaje.
 Un resultado de software no equivale a una validación física del periférico.
 
@@ -53,4 +54,4 @@ Estas exclusiones están en .gitignore. Los documentos locales se conservan
 y pueden consultarse desde esta carpeta, pero no se descargan al clonar Git.
 Los archivos ya publicados pueden seguir presentes en commits anteriores.
 El registro OBD-II relevante para las pruebas tiene una copia pública en
-docs/evidence/registro-obd2-mac.txt, independiente de la carpeta personal.
+Pruebas/evidencias/registro-obd2-mac.txt, independiente de la carpeta personal.

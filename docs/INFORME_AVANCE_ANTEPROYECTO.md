@@ -6,7 +6,7 @@ Fecha de revisión: **12 de noviembre de 2026**.
 Documento base: Anteproyecto AutoNode FW: ECU de diagnóstico OBD-II (referencia local: `Documentos Ale/Anteproyecto.pdf`), entregado con fecha 10 de septiembre de 2026.
 El archivo entregado por el usuario como `E-275258-0.pdf` es idéntico a esta copia del repositorio, comprobado mediante SHA-256 el 12/11/2026: `bdcbbe1d244e78f06351cb0d835b68623a2818fef3f36bc404c61371638fa65e`.  
 Repositorio revisado: `AutoFW1_Drivers_Base/AutoFW1`.  
-Versión base del código: `3d7decdfe84e255f3bf55f22782388292e02cdfc`, más los incrementos locales del 12/11/2026 de [DTC](evidence/2026-11-12-dtc.md) y [CAN/OBD en loopback](evidence/2026-11-12-can-obd.md).
+Versión base del código: `3d7decdfe84e255f3bf55f22782388292e02cdfc`, más los incrementos locales del 12/11/2026 de [DTC](../Pruebas/evidencias/2026-11-12-dtc.md) y [CAN/OBD en loopback](../Pruebas/evidencias/2026-11-12-can-obd.md).
 
 ## 1. Propósito y alcance del informe
 
@@ -124,7 +124,7 @@ Se rechazan lecturas cercanas a los rieles del ADC (`≤4` o `≥4091`) y result
 
 Las pruebas de escritorio comprueban conversión, promedio, ambas orientaciones, errores, timeout y recuperación. La precisión térmica, el montaje real y los ensayos eléctricos de desconexión/cortocircuito siguen pendientes según la evidencia conservada.
 
-Referencias: [driver de temperatura](../Drivers/temperatura/Src/temperatura.c), [parámetros](../Drivers/temperatura/Inc/temperatura_config.h) y [procedimiento de ensayo](../PRUEBAS_TEMPERATURA.md).
+Referencias: [driver de temperatura](../Drivers/temperatura/Src/temperatura.c), [parámetros](../Drivers/temperatura/Inc/temperatura_config.h) y [procedimiento de ensayo](../Pruebas/procedimientos/PRUEBAS_TEMPERATURA.md).
 
 ### 5.3. ADC compartido
 
@@ -157,11 +157,11 @@ USART2 utiliza **PA2/TX y PA3/RX**, a **115200 baudios, 8N1**, sin control de fl
 
 Los eventos de confirmación, retorno a normal y borrado del DTC ya se registran. Los de recuperación de watchdog siguen pendientes. La existencia de `HEALTH` tampoco demuestra por sí sola cumplimiento de los límites temporales: hace falta ejecutar y conservar los ensayos.
 
-Referencias: [port UART](../Drivers/uart/Src/port_uart.c) y [guía de registro y señales](../PRUEBAS_UART_SENALES.md).
+Referencias: [port UART](../Drivers/uart/Src/port_uart.c) y [guía de registro y señales](../Pruebas/procedimientos/PRUEBAS_UART_SENALES.md).
 
 ### 6.3. Recursos y fallas internas
 
-El heap FreeRTOS está configurado en **11264 bytes**, también en el IOC. Las siete pilas, TCB y cinco colas de la versión CAN/OBD requieren aproximadamente 9416 bytes asignados más alineación y marcador final. El evento de registro mide 160 bytes en ARM. Se comprueban los resultados de creación de tareas y colas, y se habilitaron hooks de fallo de asignación y desbordamiento detectado de pila. El presupuesto está en [la evidencia CAN/OBD](evidence/2026-11-12-can-obd.md).
+El heap FreeRTOS está configurado en **11264 bytes**, también en el IOC. Las siete pilas, TCB y cinco colas de la versión CAN/OBD requieren aproximadamente 9416 bytes asignados más alineación y marcador final. El evento de registro mide 160 bytes en ARM. Se comprueban los resultados de creación de tareas y colas, y se habilitaron hooks de fallo de asignación y desbordamiento detectado de pila. El presupuesto está en [la evidencia CAN/OBD](../Pruebas/evidencias/2026-11-12-can-obd.md).
 
 Los hooks detienen la ejecución en `Error_Handler()`. Esta detección ayuda a depurar, pero todavía no produce recuperación automática. Los márgenes reales de heap y pila de la versión integrada deben medirse en ejecución.
 
@@ -175,7 +175,7 @@ La tarea `diagnostico` es propietaria del modelo. Consume una instantánea de se
 
 Los borrados se solicitan sin espera mediante una cola de cuatro identificadores, con un máximo de cuatro operaciones procesadas por ciclo. Al borrar, el DTC queda limpio en RAM y la condición física activa se conserva hasta la recuperación. Si la temperatura sigue alta, necesita otros 2000 ms de muestras posteriores al borrado para volver a almacenarse.
 
-Se implementaron API de consulta y solicitud de borrado, controles de depurador y eventos UART. El DTC se pierde al reiniciar: todavía no hay persistencia. El incremento CAN agrega su codificación P0217 y consulta/borrado OBD-II. Las reglas locales están en [PRUEBAS_DTC.md](../PRUEBAS_DTC.md).
+Se implementaron API de consulta y solicitud de borrado, controles de depurador y eventos UART. El DTC se pierde al reiniciar: todavía no hay persistencia. El incremento CAN agrega su codificación P0217 y consulta/borrado OBD-II. Las reglas locales están en [PRUEBAS_DTC.md](../Pruebas/procedimientos/PRUEBAS_DTC.md).
 
 ### 6.5. CAN, transporte y diagnóstico OBD-II
 
@@ -185,7 +185,7 @@ El codec ISO-TP admite solo Single Frame de 1 a 7 bytes. El servicio OBD impleme
 
 El borrado se entrega por cola a la tarea propietaria. Una sección crítica acotada cubre tiempo fresco, comprobación de plazo y efecto sobre el modelo; publicación, log y colas quedan fuera. La respuesta 44 solo se construye tras ejecutar el borrado. Borrar una condición todavía activa no elimina la temperatura alta ni impide su posterior reconfirmación.
 
-El control `g_app_can_bench_command` permite consultar y borrar mediante tramas que atraviesan el loopback interno, sin transceptor externo. Eso implementa el recorrido de software, pero aún no hay evidencia de ejecución de esta versión en placa. El modo normal exige transceptores, terminaciones y validación del reloj. Procedimiento, vectores y límites: [PRUEBAS_CAN_OBD.md](../PRUEBAS_CAN_OBD.md).
+El control `g_app_can_bench_command` permite consultar y borrar mediante tramas que atraviesan el loopback interno, sin transceptor externo. Eso implementa el recorrido de software, pero aún no hay evidencia de ejecución de esta versión en placa. El modo normal exige transceptores, terminaciones y validación del reloj. Procedimiento, vectores y límites: [PRUEBAS_CAN_OBD.md](../Pruebas/procedimientos/PRUEBAS_CAN_OBD.md).
 
 ## 7. Prueba auxiliar de potenciómetro y PWM
 
@@ -199,7 +199,7 @@ Esta etapa genera una señal lógica. No hay evidencia de conexión o ensayo con
 
 En relación con el anteproyecto, aporta experiencia de ADC, temporización por hardware y registro de estados. No demuestra control de velocidad ni añade control de actuadores al alcance esencial comprometido.
 
-Referencias: [procedimiento de potenciómetro/PWM](../PRUEBAS_PWM_POT.md) y [lógica de adquisición y control](../Drivers/motor/Src/motor_pot.c).
+Referencias: [procedimiento de potenciómetro/PWM](../Pruebas/procedimientos/PRUEBAS_PWM_POT.md) y [lógica de adquisición y control](../Drivers/motor/Src/motor_pot.c).
 
 ## 8. Trazabilidad con los criterios R1–R10
 
@@ -239,12 +239,12 @@ Las pruebas de escritorio no ejecutan el scheduler sobre la Blue Pill ni validan
 | Fecha | Referencia | Resultado documentado y alcance |
 |---|---|---|
 | 28/10/2026 | [Depuración Blue Pill](../DEBUG_BLUEPILL.md) | Carga, arranque FreeRTOS y heartbeat comprobados en la versión básica de plataforma |
-| 28/10/2026 | [Ensayo Wokwi](evidence/2026-10-28-wokwi.md) | Llegada a `main`; error de reloj antes de crear tareas y limitaciones observadas de BASEPRI/NVIC; no se validó FreeRTOS en ese modelo |
-| 29/10/2026 | [UART y señales simuladas](evidence/2026-10-29-uart-senales.md) | Compilación ARM y pruebas de escritorio aprobadas; ensayos de placa de esa entrega pendientes |
-| 29/10/2026 | [Temperatura](evidence/2026-10-29-temperatura.md) | Compilación ARM y pruebas del NTC con dobles aprobadas; montaje y precisión física pendientes |
-| 29/10/2026 | [Potenciómetro/PWM](evidence/2026-10-29-pwm-pot.md) | Compilación ARM y pruebas de lógica aprobadas; validación eléctrica de PA10 pendiente |
-| 12/11/2026 | [DTC de sobretemperatura](evidence/2026-11-12-dtc.md) | Modelo, tarea, colas y UART con pruebas de escritorio y compilación ARM aprobadas; DTC en RAM, validación física pendiente |
-| 12/11/2026 | [CAN/OBD loopback](evidence/2026-11-12-can-obd.md) | Port clásico, Single Frame, servicios OBD, borrado asíncrono y banco interno verificados en software; ensayos físicos pendientes |
+| 28/10/2026 | [Ensayo Wokwi](../Pruebas/evidencias/2026-10-28-wokwi.md) | Llegada a `main`; error de reloj antes de crear tareas y limitaciones observadas de BASEPRI/NVIC; no se validó FreeRTOS en ese modelo |
+| 29/10/2026 | [UART y señales simuladas](../Pruebas/evidencias/2026-10-29-uart-senales.md) | Compilación ARM y pruebas de escritorio aprobadas; ensayos de placa de esa entrega pendientes |
+| 29/10/2026 | [Temperatura](../Pruebas/evidencias/2026-10-29-temperatura.md) | Compilación ARM y pruebas del NTC con dobles aprobadas; montaje y precisión física pendientes |
+| 29/10/2026 | [Potenciómetro/PWM](../Pruebas/evidencias/2026-10-29-pwm-pot.md) | Compilación ARM y pruebas de lógica aprobadas; validación eléctrica de PA10 pendiente |
+| 12/11/2026 | [DTC de sobretemperatura](../Pruebas/evidencias/2026-11-12-dtc.md) | Modelo, tarea, colas y UART con pruebas de escritorio y compilación ARM aprobadas; DTC en RAM, validación física pendiente |
+| 12/11/2026 | [CAN/OBD loopback](../Pruebas/evidencias/2026-11-12-can-obd.md) | Port clásico, Single Frame, servicios OBD, borrado asíncrono y banco interno verificados en software; ensayos físicos pendientes |
 
 Los resultados de octubre son históricos; los de DTC y CAN/OBD corresponden a los incrementos del 12/11/2026. La evidencia DTC conserva tamaños y contadores de su primera entrega, reemplazados para el estado actual por la evidencia CAN/OBD. Varios informes remiten a logs y binarios dentro de `build/`, carpeta excluida de Git; esos archivos no se consideran garantizados al clonar el repositorio.
 

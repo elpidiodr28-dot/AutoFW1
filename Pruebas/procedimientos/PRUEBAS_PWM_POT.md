@@ -172,7 +172,7 @@ PWM a RPM medidas.
 `tests/run.ps1` cubre conversion ADC/PWM, extremos, habilitacion, fallas,
 recuperacion, calculo del temporizador y ADC compartido. `tests/test_capture.py`
 cubre capturas sinteticas. Compilacion ARM aislada y resultados en
-`docs/evidence/2026-10-29-pwm-pot.md`. La validacion electrica en PA10 sigue pendiente.
+`Pruebas/evidencias/2026-10-29-pwm-pot.md`. La validacion electrica en PA10 sigue pendiente.
 
 Para desactivar esta etapa al repetir pruebas anteriores, definir
 `AUTONODE_MOTOR_POT=0` y recompilar. En Wokwi esta etapa queda desactivada por

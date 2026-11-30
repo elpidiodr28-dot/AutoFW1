@@ -43,7 +43,7 @@ No se cargo firmware ni se obtuvieron capturas del ADC/UART de la placa durante
 esta implementacion. Estos resultados no prueban exactitud, periodo fisico,
 calibracion ADC, pila/heap bajo ejecucion ni fallas electricas reales.
 
-Ejecutar `PRUEBAS_TEMPERATURA.md` y registrar cada ensayo:
+Ejecutar `Pruebas/procedimientos/PRUEBAS_TEMPERATURA.md` y registrar cada ensayo:
 
 | Ensayo | Entrada / referencia | Esperado | Obtenido / captura | Estado |
 |---|---|---|---|---|

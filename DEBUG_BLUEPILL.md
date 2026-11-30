@@ -193,6 +193,6 @@ https://github.com/renode/renode/blob/master/platforms/cpus/stm32f103.repl
 
 La prueba posterior de Wokwi alcanzo `main` mediante GDB pero fallo en la
 inicializacion del reloj. Las instrucciones CPU del sondeo tampoco conservaron
-BASEPRI ni la prioridad NVIC escrita. Ver [evidencia de la prueba](docs/evidence/2026-10-28-wokwi.md).
+BASEPRI ni la prioridad NVIC escrita. Ver [evidencia de la prueba](Pruebas/evidencias/2026-10-28-wokwi.md).
 FreeRTOS y CAN siguen sin validarse en Wokwi. Las pruebas de logica con tramas
 en memoria pueden complementar los ensayos fisicos sin cambiar la placa.

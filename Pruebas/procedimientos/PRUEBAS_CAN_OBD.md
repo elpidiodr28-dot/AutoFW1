@@ -2,8 +2,8 @@
 
 Incremento aprobado e implementado el 12/11/2026 sobre Blue Pill STM32F103C8T6.
 El diseño original se conserva como nota local de desarrollo. Ver los
-[resultados de software](docs/evidence/2026-11-12-can-obd.md).
-Esta guía documenta el ensayo previsto en loopback bxCAN. Para los resultados posteriores sobre el bus físico con MCP2515, ver [la prueba final](CHECKLIST_ENTREGA.md#prueba-final-de-banco-en-blue-pill) y [el alcance OBD-II por tipo de evidencia](docs/INSUMOS_INFORME_FINAL.md#obd-ii-en-autonode-fw).
+[resultados de software](../evidencias/2026-11-12-can-obd.md).
+Esta guía documenta el ensayo previsto en loopback bxCAN. Para los resultados posteriores sobre el bus físico con MCP2515, ver [la prueba final](../../CHECKLIST_ENTREGA.md#prueba-final-de-banco-en-blue-pill) y [el alcance OBD-II por tipo de evidencia](../../docs/INSUMOS_INFORME_FINAL.md#obd-ii-en-autonode-fw).
 
 ## Qué hace y para qué sirve
 
@@ -39,7 +39,7 @@ además del cableado y las terminaciones. El loopback no valida ese montaje.
    son 85 °C y 1000 RPM. Sin simulación se necesita una adquisición NTC válida
    para que se responda a la consulta de temperatura.
 4. Cargar el ELF compilado con ST-Link siguiendo
-   [DEBUG_BLUEPILL.md](DEBUG_BLUEPILL.md). No se cargó una placa al implementar
+   [DEBUG_BLUEPILL.md](../../DEBUG_BLUEPILL.md). No se cargó una placa al implementar
    este incremento.
 5. Para registrar evidencia, conectar PA2/TX a RX de un adaptador UART de
    3,3 V y GND común; abrir 115200, 8N1.
@@ -169,7 +169,7 @@ la comparación de vectores ni los ensayos de sobrecarga.
 
 Heap FreeRTOS: 11264 bytes; siete pilas: 6912 bytes. El presupuesto y los
 resultados de 12 ejecutables C, 7 pruebas Python y enlace ARM de 67 fuentes
-están en [la evidencia](docs/evidence/2026-11-12-can-obd.md). Los dobles de
+están en [la evidencia](../evidencias/2026-11-12-can-obd.md). Los dobles de
 prueba no ejecutan el kernel real ni validan el bus físico.
 
 Pendientes: ejecutar este banco en Blue Pill, medir márgenes dinámicos y

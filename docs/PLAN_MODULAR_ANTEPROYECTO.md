@@ -63,7 +63,7 @@ Cada módulo es una unidad de trabajo con su evidencia; no tiene que corresponde
 
 ### M01. Plataforma, UART y captura de evidencia
 
-**Ya hay:** arranque, scheduler, LED, registro y herramientas. Ver [DEBUG_BLUEPILL](../DEBUG_BLUEPILL.md), [pruebas UART](../PRUEBAS_UART_SENALES.md) y [check_signals.py](../tools/check_signals.py).
+**Ya hay:** arranque, scheduler, LED, registro y herramientas. Ver [DEBUG_BLUEPILL](../DEBUG_BLUEPILL.md), [pruebas UART](../Pruebas/procedimientos/PRUEBAS_UART_SENALES.md) y [check_signals.py](../tools/check_signals.py).
 
 **Trabajo:**
 
@@ -79,7 +79,7 @@ Cada módulo es una unidad de trabajo con su evidencia; no tiene que corresponde
 
 ### M02. Temperatura NTC y validez de adquisición
 
-**Ya hay:** conversión y adquisición, ADC compartido PA0/PA1 y [procedimiento](../PRUEBAS_TEMPERATURA.md).
+**Ya hay:** conversión y adquisición, ADC compartido PA0/PA1 y [procedimiento](../Pruebas/procedimientos/PRUEBAS_TEMPERATURA.md).
 
 **Trabajo:** verificar el divisor real; comparar primero con resistencias conocidas y luego con una referencia térmica; acordar tolerancia antes del ensayo; probar abierto, corto y reconexión. Comprobar origen REAL, invalidez independiente y continuidad de RPM simulada. No confundir rango numérico del software con precisión física demostrada.
 
@@ -99,7 +99,7 @@ Cada módulo es una unidad de trabajo con su evidencia; no tiene que corresponde
 
 ### M04. CAN clásico: loopback y después bus físico
 
-**Ya hay:** driver/port y [guía CAN/OBD](../PRUEBAS_CAN_OBD.md); resultados históricos de host en [evidencia CAN](evidence/2026-11-12-can-obd.md).
+**Ya hay:** driver/port y [guía CAN/OBD](../Pruebas/procedimientos/PRUEBAS_CAN_OBD.md); resultados históricos de host en [evidencia CAN](../Pruebas/evidencias/2026-11-12-can-obd.md).
 
 **Etapa A, sin transceptores:** ejecutar loopback interno en Blue Pill con la versión actual; verificar solicitudes/respuestas, contadores y ausencia de timeouts. Esto valida ejecución del recorrido interno, no CAN_H/CAN_L ni el bus entre placas.
 
@@ -121,7 +121,7 @@ Cada módulo es una unidad de trabajo con su evidencia; no tiene que corresponde
 
 ### M06. DTC de sobretemperatura
 
-**Ya hay:** modelo y tarea propietaria; [guía DTC](../PRUEBAS_DTC.md) y [evidencia histórica](evidence/2026-11-12-dtc.md).
+**Ya hay:** modelo y tarea propietaria; [guía DTC](../Pruebas/procedimientos/PRUEBAS_DTC.md) y [evidencia histórica](../Pruebas/evidencias/2026-11-12-dtc.md).
 
 **Trabajo:** aplicar 85/105 °C con fuente controlada; comprobar que menos de 2 s no confirma, y que confirma entre **2 y 2,3 s desde la primera muestra alta**. Volver a 85 °C: desaparece condición activa pero se conserva DTC. Probar borrado con condición ausente/presente, nueva confirmación, muestra inválida y datos vencidos. Separar confirmación local, respuesta OBD y escritura durable.
 
@@ -182,7 +182,7 @@ Ejecutar recorrido completo: consulta nominal → falla → DTC → confirmació
 
 ### MA. Potenciómetro/PWM (auxiliar opcional)
 
-Ver [guía PWM](../PRUEBAS_PWM_POT.md). Si resulta útil para aprender o generar señal, medir PA10 a 20 kHz, duty 0/50/100 %, habilitación y continuidad del NTC en PA0. Entregar esquema PA1/PA10 y oscilogramas. No convertirlo en requisito de motor, relé, puente H o lazo de velocidad: no forman parte del mínimo de diagnóstico. Los JPEG aportados son referencia de presentación, no esquemas aprobados para este firmware.
+Ver [guía PWM](../Pruebas/procedimientos/PRUEBAS_PWM_POT.md). Si resulta útil para aprender o generar señal, medir PA10 a 20 kHz, duty 0/50/100 %, habilitación y continuidad del NTC en PA0. Entregar esquema PA1/PA10 y oscilogramas. No convertirlo en requisito de motor, relé, puente H o lazo de velocidad: no forman parte del mínimo de diagnóstico. Los JPEG aportados son referencia de presentación, no esquemas aprobados para este firmware.
 
 ## 3. Orden recomendado
 

@@ -12,7 +12,7 @@ Esta captura corresponde a la primera imagen independiente. Después se integró
 - ESP32 Placa 1 como escáner con `codigoPlaca1/codigoPlaca1.ino` y monitor serie a 115200 baudios.
 - Blue Pill como ECU con una imagen de banco que usa un MCP2515 externo por SPI. Responde con 85 °C y 1000 RPM fijas. En este punto del desarrollo, el firmware completo usaba bxCAN.
 - Dos módulos MCP2515 + TJA1050 con cristal de 8 MHz, CAN clásico en modo normal a 125 kbit/s y J1 colocado en ambos extremos según el montaje informado.
-- En el montaje exitoso, la Blue Pill se conectó directamente a su módulo por SPI, sin adaptador de niveles ni resistencias adicionales en esas señales. Los puentes J1 corresponden a la terminación del bus CAN. El ELF exacto queda por confirmar. [Cableado y variantes de banco](../PRUEBA_CAN_BLUEPILL_MCP2515.md).
+- En el montaje exitoso, la Blue Pill se conectó directamente a su módulo por SPI, sin adaptador de niveles ni resistencias adicionales en esas señales. Los puentes J1 corresponden a la terminación del bus CAN. El ELF exacto queda por confirmar. [Cableado y variantes de banco](../procedimientos/PRUEBA_CAN_BLUEPILL_MCP2515.md).
 
 ## Resultados
 

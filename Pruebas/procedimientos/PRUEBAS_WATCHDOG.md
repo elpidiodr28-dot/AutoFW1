@@ -33,7 +33,7 @@ Este primer ensayo comprueba reinicio y vuelta a publicar muestras. La campaña 
 ## Ensayo integrado con dos ESP32
 
 - Cargar `build/watchdog-can/AutoFW1.elf` desde **AutoFW1 BluePill GDB CAN Watchdog**, que selecciona ese archivo para la imagen y los símbolos. Esta variante usa AutoFW1 con watchdog y un MCP2515 por SPI2, cristal de 8 MHz, CAN clásico a 125 kbit/s. Se genera con `tools/build.ps1 -Target Mcp2515`.
-- Mantener el puente UART en PA2 y GPIO25. La otra ESP32 conserva `codigoPlaca1` y su módulo. Conectar el segundo módulo a PB12–PB15 de la Blue Pill, dejar INT libre y conservar la terminación del montaje CAN verificado. [Cableado](docs/PRUEBA_CAN_BLUEPILL_MCP2515.md#conexiones).
+- Mantener el puente UART en PA2 y GPIO25. La otra ESP32 conserva `codigoPlaca1` y su módulo. Conectar el segundo módulo a PB12–PB15 de la Blue Pill, dejar INT libre y conservar la terminación del montaje CAN verificado. [Cableado](PRUEBA_CAN_BLUEPILL_MCP2515.md#conexiones).
 - Antes de inyectar una falla, dejar correr el firmware y enviar `TEMP` desde el monitor del escáner. Esperar respuesta `0x7E8` y lectura de 85 °C. Si falla, guardar la salida del escáner y una línea `CAN` del puente UART. Los símbolos GDB `mcp2515_failed_register` y `mcp2515_readback` registran el último desacuerdo de configuración.
 - Una vez confirmada la consulta inicial, guardar marcas de tiempo de ambos puertos con el mismo reloj de la PC. Registrar la inyección por UART, `RESET=IWDG` y la primera respuesta válida del escáner a una consulta posterior. Para medir R7, repetir cinco veces con una sola solicitud pendiente por vez.
 

@@ -54,7 +54,7 @@ solo reaparece tras otros 2000 ms de muestras nuevas posteriores al borrado.
    Simulación de temperatura significa generación en el firmware de la placa;
    no requiere Wokwi.
 3. Cargar el ELF recompilado mediante el procedimiento ST-Link/GDB de
-   [DEBUG_BLUEPILL.md](DEBUG_BLUEPILL.md). Esta implementación no programa la
+   [DEBUG_BLUEPILL.md](../../DEBUG_BLUEPILL.md). Esta implementación no programa la
    placa automáticamente.
 4. Abrir USART2 a 115200 8N1: PA2 a RX de un adaptador de 3,3 V y GND común.
 5. Agregar en Expressions:
@@ -168,8 +168,8 @@ validan prioridades, exclusión mutua o temporización física.
 La tarea de diagnóstico reserva 192 palabras (768 bytes). Tras incorporar CAN,
 las siete pilas, incluidas default e Idle, suman 6912 bytes. El heap FreeRTOS
 actual es de 11264 bytes, también reflejado en el IOC. El presupuesto vigente
-está en [la evidencia CAN/OBD](docs/evidence/2026-11-12-can-obd.md); la
-[evidencia DTC](docs/evidence/2026-11-12-dtc.md) conserva los valores históricos
+está en [la evidencia CAN/OBD](../evidencias/2026-11-12-can-obd.md); la
+[evidencia DTC](../evidencias/2026-11-12-dtc.md) conserva los valores históricos
 del primer incremento.
 Los márgenes dinámicos de todas las tareas deben comprobarse en placa.
 

@@ -136,7 +136,7 @@ PA10 es PWM auxiliar y no se necesita para estas pruebas. Mantener
    `AutoFW1 BluePill GDB` y cargar `Debug/AutoFW1.elf`. Conservar salida de
    programación/verificación. Continuar con F8 y quitar breakpoints antes de medir.
 5. Identificar el COM del USB-UART; cerrar otras terminales sobre ese puerto.
-   Crear carpeta de evidencia, por ejemplo `docs/evidence/2026-11-14-banco/`.
+   Crear carpeta de evidencia, por ejemplo `Pruebas/evidencias/2026-11-14-banco/`.
    El capturador necesita pyserial; no instalar nada si ya está disponible.
 6. Ejecutar el siguiente ejemplo, sustituyendo COM5. Los límites 20–30 °C son
    una ventana inicial para las resistencias, no una tolerancia térmica acreditada:

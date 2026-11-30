@@ -7,7 +7,7 @@ el simulador**. Primero entra en `Error_Handler` durante `HAL_RCC_ClockConfig`.
 Un sondeo adicional con instrucciones ejecutadas por la CPU simulada dio
 BASEPRI=0 tras escribir 0x60 y prioridad NVIC=0 tras escribir 0xFF. El port
 ARM_CM3 requiere esas operaciones; no se deshabilitaron sus verificaciones.
-Ver [evidencia y limites](docs/evidence/2026-10-28-wokwi.md).
+Ver [evidencia y limites](Pruebas/evidencias/2026-10-28-wokwi.md).
 
 Para repetir el diagnostico:
 

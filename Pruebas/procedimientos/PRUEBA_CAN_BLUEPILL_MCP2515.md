@@ -6,7 +6,7 @@ Para compilar Placa 1, instalar **mcp_can 1.5.1 de Cory Fowler** desde el Gestor
 
 ## Conexiones
 
-[Diagrama eléctrico del montaje verificado](evidence/2026-11-28-diagrama-can-montaje-verificado.png) · [Variantes con adaptación de niveles](evidence/2026-11-28-diagrama-electrico-can-bluepill-esp32.png).
+[Diagrama eléctrico del montaje verificado](../evidencias/2026-11-28-diagrama-can-montaje-verificado.png) · [Variantes con adaptación de niveles](../evidencias/2026-11-28-diagrama-electrico-can-bluepill-esp32.png).
 
 Con las placas apagadas, unir CAN_H con CAN_H, CAN_L con CAN_L y GND común. Colocar J1 en ambos módulos y comprobar aproximadamente 60 Ω entre H y L con el bus apagado. Alimentar cada módulo MCP2515 + TJA1050 con la fuente de 5 V utilizada en el banco.
 

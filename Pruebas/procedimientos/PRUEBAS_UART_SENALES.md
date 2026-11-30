@@ -122,7 +122,7 @@ La salida de AutoFW1 usa USART2 a 115200, 8N1. `MS` está en milisegundos y vuel
 | `PERSIST` | Lectura del diario Flash al arrancar y resultados de operaciones. `SEQ` identifica el registro, `SAVED` cuenta escrituras confirmadas desde el arranque y `STORED` indica el DTC persistido. `ORIGIN` describe la carga inicial (0 válido, 1 vacío, 2 inválido, 3 no disponible). `READY` indica que el servicio está disponible. |
 | `WATCHDOG` | Eventos de supervisión. `ARMED` indica que el IWDG está activo, `INJECTED` que se solicitó la falla de banco y `STALLED` que faltó progreso. `MISSING` es la máscara de tareas (0x01 señales, 0x02 comunicaciones, 0x04 diagnóstico). |
 
-Para una captura breve del informe bastan `BOOT`, las muestras `DATA` que muestran cada cambio y los eventos del ensayo correspondiente. Los campos internos de cola, pila y ADC pueden quedar en el anexo técnico. Una mejora futura sería ofrecer un modo de registro resumido, con métricas detalladas bajo demanda. [Implementación de los registros](App/Src/app.c).
+Para una captura breve del informe bastan `BOOT`, las muestras `DATA` que muestran cada cambio y los eventos del ensayo correspondiente. Los campos internos de cola, pila y ADC pueden quedar en el anexo técnico. Una mejora futura sería ofrecer un modo de registro resumido, con métricas detalladas bajo demanda. [Implementación de los registros](../../App/Src/app.c).
 
 ## Alcance
 

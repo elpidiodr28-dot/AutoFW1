@@ -8,15 +8,15 @@ Informe de avance al 12/11/2026: [implementacion actual y trazabilidad con el an
 
 Proyecto de pruebas para Blue Pill STM32F103C8T6, HSI 8 MHz, FreeRTOS 10.3.1. No es la placa final STM32G491.
 
-Actualizacion 12/11/2026: CAN clasico en loopback, ISO-TP Single Frame y subconjunto OBD-II: PIDs admitidos, temperatura, RPM, consulta P0217 y borrado confirmado por la tarea diagnostico. Controles de banco y registros CAN/CAN_REPLY. Ver [PRUEBAS_CAN_OBD.md](PRUEBAS_CAN_OBD.md) y [evidencia de software](docs/evidence/2026-11-12-can-obd.md). Pruebas de placa, bus externo, CAN FD, persistencia y watchdog pendientes.
+Actualizacion 12/11/2026: CAN clasico en loopback, ISO-TP Single Frame y subconjunto OBD-II: PIDs admitidos, temperatura, RPM, consulta P0217 y borrado confirmado por la tarea diagnostico. Controles de banco y registros CAN/CAN_REPLY. Ver [PRUEBAS_CAN_OBD.md](Pruebas/procedimientos/PRUEBAS_CAN_OBD.md) y [evidencia de software](Pruebas/evidencias/2026-11-12-can-obd.md). Pruebas de placa, bus externo, CAN FD, persistencia y watchdog pendientes.
 
-El DTC de sobretemperatura permanece en RAM. Confirma tras 2 s por encima de 100 C y retorna a normal a 95 C o menos; conserva el DTC hasta borrarlo. Ver [PRUEBAS_DTC.md](PRUEBAS_DTC.md) y [evidencia del primer incremento](docs/evidence/2026-11-12-dtc.md).
+El DTC de sobretemperatura permanece en RAM. Confirma tras 2 s por encima de 100 C y retorna a normal a 95 C o menos; conserva el DTC hasta borrarlo. Ver [PRUEBAS_DTC.md](Pruebas/procedimientos/PRUEBAS_DTC.md) y [evidencia del primer incremento](Pruebas/evidencias/2026-11-12-dtc.md).
 
-Potenciometro en PA1 y PWM de frecuencia fija en PA10 (TIM1_CH3), inicialmente deshabilitado. Ver [PRUEBAS_PWM_POT.md](PRUEBAS_PWM_POT.md) para habilitarlo desde el depurador y comprobar la senal sin motor ni puente H. No se miden RPM reales en esta etapa.
+Potenciometro en PA1 y PWM de frecuencia fija en PA10 (TIM1_CH3), inicialmente deshabilitado. Ver [PRUEBAS_PWM_POT.md](Pruebas/procedimientos/PRUEBAS_PWM_POT.md) para habilitarlo desde el depurador y comprobar la senal sin motor ni puente H. No se miden RPM reales en esta etapa.
 
-Temperatura fisica incorporada en PA0 para NTC 10k B3950 (1%). Ver [PRUEBAS_TEMPERATURA.md](PRUEBAS_TEMPERATURA.md) para el divisor, observacion ADC/UART y ensayos. Hardware usa temperatura REAL y RPM SIM; la etapa anterior de simulacion se conserva mediante AUTONODE_TEMP_SIMULADA=1.
+Temperatura fisica incorporada en PA0 para NTC 10k B3950 (1%). Ver [PRUEBAS_TEMPERATURA.md](Pruebas/procedimientos/PRUEBAS_TEMPERATURA.md) para el divisor, observacion ADC/UART y ensayos. Hardware usa temperatura REAL y RPM SIM; la etapa anterior de simulacion se conserva mediante AUTONODE_TEMP_SIMULADA=1.
 
-Actualizacion 29/10/2026: implementadas las tareas 2 y 3 de LED/UART y senales simuladas. Ver [PRUEBAS_UART_SENALES.md](PRUEBAS_UART_SENALES.md) para conexion, arquitectura, compilacion, escenarios, capturas y limites de validacion.
+Actualizacion 29/10/2026: implementadas las tareas 2 y 3 de LED/UART y senales simuladas. Ver [PRUEBAS_UART_SENALES.md](Pruebas/procedimientos/PRUEBAS_UART_SENALES.md) para conexion, arquitectura, compilacion, escenarios, capturas y limites de validacion.
 
 - LED integrado PC13 y LED externo PA9: cambios cada 500 ms mediante driver/port.
 - USART2 PA2 TX/PA3 RX, 115200 8N1. Una tarea de registro transmite BOOT y muestras; RX queda reservado, sin comandos en esta entrega.
